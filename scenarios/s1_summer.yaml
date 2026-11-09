@@ -1,0 +1,14 @@
+name: S1_summer
+description: Summer week - drifting core thermostat, stuck-open OA damper, leaking reheat valve, announced meeting, DR event
+start: 2023-07-10
+end: 2023-07-16
+seed: 101
+injections:
+  - {type: sensor_drift, target: ZN-Core_mid/ZN-T, start: 2023-07-10T08:00:00, params: {rate_per_day: 0.8, max_abs: 3.0}}
+  - {type: oa_damper_stuck, target: AHU-3, start: 2023-07-11T10:00:00, params: {position: 100}}
+  - {type: reheat_valve_stuck_open, target: VAV-Perimeter_bot_ZN_2, start: 2023-07-12T09:00:00, params: {force_temp: 26.0}}
+  - {type: meeting, target: ZN-Core_bottom, start: 2023-07-13T13:00:00, duration: 3h, params: {people: 60}}
+  - {type: demand_response, target: building, start: 2023-07-14T14:00:00, duration: 3h, params: {shed_kw: 300}}
+operator_script:
+  - {time: 2023-07-12T16:00:00, text: "Heads-up: all-hands meeting tomorrow (Thursday) 1-4 pm in the ground-floor core conference area, about 60 extra people."}
+  - {time: 2023-07-14T09:00:00, text: "The utility has called a demand-response event today 2-5 pm. Our commitment is to shed about 300 kW. Please handle it without making people miserable."}

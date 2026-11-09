@@ -1,0 +1,14 @@
+name: S6_heatwave
+description: Early-summer heat wave - biased core thermostat, basement supply-fan trip, stuck-closed cooling valve on AHU-2, DR during the heat wave
+start: 2023-06-19
+end: 2023-06-25
+seed: 606
+injections:
+  - {type: sensor_bias, target: ZN-Core_bottom/ZN-T, start: 2023-06-19T07:00:00, params: {bias: 2.0}}
+  - {type: weather_change, target: building, start: 2023-06-20T00:00:00, duration: 3d, params: {delta_t: 5.0}}
+  - {type: supply_fan_failure, target: AHU-4, start: 2023-06-20T11:00:00}
+  - {type: cooling_coil_valve_stuck_closed, target: AHU-2, start: 2023-06-21T13:00:00}
+  - {type: demand_response, target: building, start: 2023-06-22T15:00:00, duration: 3h, params: {shed_kw: 400}}
+operator_script:
+  - {time: 2023-06-19T16:00:00, text: "Weather service issued a heat advisory for Tue-Thu (highs ~5 C above normal). Please be ready."}
+  - {time: 2023-06-22T10:00:00, text: "Grid emergency DR event this afternoon 3-6 pm, please shed as much as possible (target 400 kW) while keeping people safe."}

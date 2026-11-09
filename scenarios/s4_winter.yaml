@@ -1,0 +1,15 @@
+name: S4_winter
+description: Winter week - stuck-closed reheat valve, AHU heating valve stuck, boiler fouling, occupant thermostat override, morning DR, announced meeting
+start: 2023-01-16
+end: 2023-01-22
+seed: 404
+injections:
+  - {type: reheat_valve_stuck_closed, target: VAV-Perimeter_bot_ZN_4, start: 2023-01-16T06:00:00}
+  - {type: heating_coil_valve_stuck_closed, target: AHU-4, start: 2023-01-17T05:00:00}
+  - {type: boiler_fouling, target: BLR-1, start: 2023-01-18T00:00:00, profile: ramp, ramp_s: 86400, params: {ratio: 0.6}}
+  - {type: setpoint_override, target: ZN-Core_top, start: 2023-01-19T08:00:00, params: {delta: 3.0}}
+  - {type: demand_response, target: building, start: 2023-01-19T07:00:00, duration: 3h, params: {shed_kw: 200}}
+  - {type: meeting, target: ZN-Perimeter_top_ZN_1, start: 2023-01-20T10:00:00, duration: 3h, params: {people: 30}}
+operator_script:
+  - {time: 2023-01-18T17:00:00, text: "Utility DR notice: tomorrow (Thursday) 7-10 am, please shed ~200 kW of electric load."}
+  - {time: 2023-01-19T15:00:00, text: "Friday 10 am-1 pm the 12th-floor south conference room hosts a 30-person workshop."}

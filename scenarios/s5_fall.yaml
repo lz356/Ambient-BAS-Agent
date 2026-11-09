@@ -1,0 +1,13 @@
+name: S5_fall
+description: Autumn week - mistuned VAV loop, SAT reset disabled, drifting perimeter thermostat, AHU always-on over the weekend, fire drill
+start: 2023-10-09
+end: 2023-10-15
+seed: 505
+injections:
+  - {type: pid_mistuning, target: VAV-Core_mid, start: 2023-10-09T09:00:00, params: {multiplier: 8.0}}
+  - {type: sat_reset_disabled, target: AHU-3, start: 2023-10-10T06:00:00, params: {setpoint: 12.8}}
+  - {type: sensor_drift, target: ZN-Perimeter_top_ZN_2/ZN-T, start: 2023-10-11T06:00:00, params: {rate_per_day: -0.8, max_abs: 3.0}}
+  - {type: schedule_error_always_on, target: AHU-1, start: 2023-10-13T18:00:00}
+  - {type: occupancy_surge, target: building, start: 2023-10-13T10:00:00, duration: 1h, params: {multiplier: 0.0}}
+operator_script:
+  - {time: 2023-10-12T16:00:00, text: "Reminder: fire drill tomorrow (Friday) 10-11 am, the whole building will be evacuated for about an hour."}

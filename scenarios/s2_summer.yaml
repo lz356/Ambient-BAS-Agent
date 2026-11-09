@@ -1,0 +1,14 @@
+name: S2_summer
+description: Late-summer week - AHU left in occupied mode 24/7, stuck VAV damper, chiller fouling, economizer disabled, price spike, open window
+start: 2023-08-14
+end: 2023-08-20
+seed: 202
+injections:
+  - {type: schedule_error_always_on, target: AHU-2, start: 2023-08-14T22:00:00}
+  - {type: vav_damper_stuck, target: VAV-Perimeter_top_ZN_3, start: 2023-08-15T07:00:00, params: {position: 15}}
+  - {type: chiller_fouling, target: CH-1, start: 2023-08-16T00:00:00, profile: ramp, ramp_s: 86400, params: {ratio: 0.6}}
+  - {type: economizer_disabled, target: AHU-1, start: 2023-08-17T00:00:00}
+  - {type: price_spike, target: building, start: 2023-08-16T13:00:00, duration: 4h, params: {multiplier: 4.0}}
+  - {type: window_open, target: ZN-Perimeter_bot_ZN_1, start: 2023-08-18T10:00:00, params: {ach: 3.0}}
+operator_script:
+  - {time: 2023-08-16T08:30:00, text: "FYI the utility warned real-time prices will spike this afternoon (1-5 pm). Anything we can do to reduce cost would help."}
