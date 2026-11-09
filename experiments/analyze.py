@@ -30,12 +30,24 @@ LABEL = {"no_ai": "BAS only", "rule_based": "Rule-based", "reactive": "Reactive 
 COL = {"ambient": "#2a78d6", "reactive": "#eb6834", "polling": "#1baf7a", "rule_based": "#eda100", "no_ai": "#8a8984"}
 
 
+ABL_ORDER = ["ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory", "ambient_high_reasoning",
+             "ambient_qwen", "polling"]
+
+
 def load():
     rows = []
     for f in sorted(RES.glob("*/*/result.json")):
         r = json.loads(f.read_text())
         cfg = f.parent.name
-        k, c, fa, m, a = r["kpi"], r["comfort"], r["faults"], r["messages"], r.get("agent", {})
+        k, c, m, a = r["kpi"], r["comfort"], r["messages"], r.get("agent", {})
+        # recompute fault metrics from the stored records with the current (strict) definition
+        import datetime as _dt
+        sys.path.insert(0, str(ROOT))
+        from ambientbas.metrics import fault_metrics
+        inj = json.loads((f.parent / "injections.json").read_text())
+        wos = json.loads((f.parent / "work_orders.json").read_text())
+        end = _dt.datetime.fromisoformat(max(i["start"] for i in inj)) + _dt.timedelta(days=8) if inj else _dt.datetime(2100, 1, 1)
+        fa = fault_metrics(inj, wos, end)
         rows.append({
             "scenario": r["scenario"], "config": cfg,
             "elec_kwh": k["elec_kwh"], "gas_kwh": k["gas_kwh"], "hvac_kwh": k["hvac_elec_kwh"],
@@ -54,7 +66,7 @@ def load():
             "tokens_in": a.get("prompt_tokens", 0), "tokens_out": a.get("completion_tokens", 0),
             "llm_wall_s": a.get("llm_wall_s", 0.0), "n_writes": r.get("n_writes", 0),
             "guard_rej": r.get("guardrail_rejections", 0), "n_events": r.get("n_events", 0),
-            "faults": fa["faults"],
+            "faults": fa["faults"], "triggers": a.get("triggers", {}),
         })
     return pd.DataFrame(rows)
 
@@ -80,7 +92,7 @@ def aggregate(df, configs):
             "discomfort_kph": dd.discomfort_ph.sum() / 1000,
             "discomfort_red_pct": 100 * (1 - dd.discomfort_ph.sum() / b.discomfort_ph.sum()),
             "complaints": dd.complaints.sum(), "complaint_red_pct": 100 * (1 - dd.complaints.sum() / b.complaints.sum()),
-            "band_kh": dd.band_kh.sum(),
+            "band_kh": dd.band_kh.sum(), "band_red_pct": 100 * (1 - dd.band_kh.sum() / b.band_kh.sum()),
             "det_rate": 100 * dd.detected.sum() / nf if nf else math.nan,
             "repair_rate": 100 * dd.repaired.sum() / nf if nf else math.nan,
             "diag_acc": 100 * dd.cat_ok.sum() / dd.detected.sum() if dd.detected.sum() else math.nan,
@@ -94,8 +106,33 @@ def aggregate(df, configs):
             "ktok_per_day": (dd.tokens_in.sum() + dd.tokens_out.sum()) / 1000 / (7 * len(sc)),
             "llm_min_per_day": dd.llm_wall_s.sum() / 60 / (7 * len(sc)),
             "writes": dd.n_writes.sum(), "guard_rej": dd.guard_rej.sum(),
+            "dr_shed_kw": np.nanmean([b.loc[s_, "dr_avg_kw"] - dd.loc[s_, "dr_avg_kw"] for s_ in sc
+                                      if np.isfinite(b.loc[s_, "dr_avg_kw"])]) if any(np.isfinite(b.dr_avg_kw)) else math.nan,
+            "visits": dd.visits.sum(), "events_per_day": dd.n_events.sum() / (7 * len(sc)),
+            "trig_message": sum(t.get("message", 0) for t in dd.triggers), "trig_event": sum(t.get("event", 0) for t in dd.triggers),
+            "trig_heartbeat": sum(t.get("heartbeat", 0) for t in dd.triggers), "trig_followup": sum(t.get("followup", 0) for t in dd.triggers),
+            "trig_poll": sum(t.get("poll", 0) for t in dd.triggers),
         })
     return pd.DataFrame(out)
+
+
+def per_scenario_table(df):
+    """Markdown table for the paper: per scenario and paradigm - faults repaired, false dispatches, HVAC saving, discomfort."""
+    base = df[df.config == "no_ai"].set_index("scenario")
+    lines = ["| Scenario | Paradigm | Repaired / faults | False dispatches | HVAC elec. saving (%) | Discomfort reduction (%) | Band violation (K·h) | Complaints |",
+             "|---|---|---|---|---|---|---|---|"]
+    for s in SCEN:
+        if s not in base.index:
+            continue
+        for cfg in MAIN:
+            d = df[(df.config == cfg) & (df.scenario == s)]
+            if d.empty:
+                continue
+            r = d.iloc[0]
+            b = base.loc[s]
+            lines.append(f"| {s.split('_')[0] if cfg != MAIN[0] else s.replace('_', ' ')} | {LABEL[cfg]} | {r.repaired} / {r.n_faults} | {r.false_wo} | "
+                         f"{100*(1-r.hvac_kwh/b.hvac_kwh):.1f} | {100*(1-r.discomfort_ph/b.discomfort_ph):.1f} | {r.band_kh:.0f} | {r.complaints} |")
+    (ROOT / "paper/table_scenarios.md").write_text("\n".join(lines) + "\n")
 
 
 def fmt(x, nd=1):
@@ -118,11 +155,20 @@ def macros(agg, df):
                         ("complaint_red_pct", 1), ("det_rate", 0), ("repair_rate", 0), ("diag_acc", 0), ("mean_ttd_h", 1),
                         ("false_wo", 0), ("n_wo", 0), ("wo_precision", 0), ("inv_per_day", 1), ("calls_per_day", 1),
                         ("ktok_per_day", 0), ("llm_min_per_day", 1), ("zone_acc", 0), ("cat_acc", 0), ("reply_min", 0),
-                        ("complaints", 0), ("discomfort_kph", 1), ("elec_mwh", 1), ("cost_k", 1), ("guard_rej", 0), ("writes", 0)]:
+                        ("complaints", 0), ("discomfort_kph", 1), ("elec_mwh", 1), ("cost_k", 1), ("guard_rej", 0), ("writes", 0),
+                        ("dr_shed_kw", 0), ("visits", 0), ("events_per_day", 1), ("gas_save_pct", 1), ("n_scen", 0),
+                        ("band_red_pct", 0), ("band_kh", 0), ("trig_message", 0), ("trig_event", 0), ("trig_heartbeat", 0),
+                        ("trig_followup", 0), ("trig_poll", 0), ("co2_t", 1)]:
             put(tag + "".join(w.capitalize() for w in col.replace("_pct", "").split("_")), r[col], nd)
     nf = df[df.config == "no_ai"].n_faults.sum()
     put("NFaults", nf, 0)
     put("NScen", df[df.config == "no_ai"].shape[0], 0)
+    # S3 artefact: the faulted building is more comfortable (PMV) than the fault-free one
+    for s_ in ["S3_spring"]:
+        ff = df[(df.config == "fault_free") & (df.scenario == s_)]
+        bb = df[(df.config == "no_ai") & (df.scenario == s_)]
+        if len(ff) and len(bb):
+            put("SThreeFaultFreeDiscPct", 100 * (ff.discomfort_ph.iloc[0] / bb.discomfort_ph.iloc[0] - 1), 0)
     (ROOT / "paper/results_macros.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -140,12 +186,31 @@ def save(fig, name):
     fig.savefig(FIG / f"{name}.png", bbox_inches="tight")
 
 
+def matched_ttd(df, a="ambient", b="rule_based"):
+    """Mean time to dispatch over faults dispatched by both paradigms, and counts of faults only one of them found."""
+    da, db = df[df.config == a].set_index("scenario"), df[df.config == b].set_index("scenario")
+    both, only_a, only_b = [], 0, 0
+    for s in set(da.index) & set(db.index):
+        fa = {(f["type"], f["target"]): f for f in da.loc[s, "faults"]}
+        for k, f2 in {(f["type"], f["target"]): f for f in db.loc[s, "faults"]}.items():
+            f1 = fa.get(k)
+            if f1 and f1["detected"] and f2["detected"]:
+                both.append((f1["ttd_h"], f2["ttd_h"]))
+            elif f1 and f1["detected"]:
+                only_a += 1
+            elif f2["detected"]:
+                only_b += 1
+    return {"n_both": len(both), "ttd_a": float(np.mean([x for x, _ in both])) if both else math.nan,
+            "ttd_b": float(np.mean([y for _, y in both])) if both else math.nan, "only_a": only_a, "only_b": only_b}
+
+
 def fig_kpis(agg):
     import matplotlib.pyplot as plt
-    A = agg.set_index("config").reindex([c for c in MAIN if c in set(agg.config)])
-    panels = [("hvac_save_pct", "HVAC electricity saving vs. BAS only (%)"), ("cost_save_pct", "Energy cost saving (%)"),
+    full = agg["n_scen"].max()
+    A = agg.set_index("config").reindex([c for c in MAIN if c in set(agg[agg.n_scen == full].config)])
+    panels = [("hvac_save_pct", "HVAC electricity saving vs. BAS only (%)"), ("band_red_pct", "Temperature-band violation reduction (%)"),
               ("discomfort_red_pct", "Thermal discomfort reduction (%)"), ("complaint_red_pct", "Complaint reduction (%)"),
-              ("repair_rate", "Injected faults repaired (%)"), ("mean_ttd_h", "Mean time to dispatch (h)")]
+              ("repair_rate", "Injected faults repaired (%)"), ("false_wo", "False dispatches (no fault found)")]
     fig, axs = plt.subplots(2, 3, figsize=(7.2, 4.4))
     for ax, (col, title) in zip(axs.flat, panels):
         vals = A[col].values
@@ -153,11 +218,16 @@ def fig_kpis(agg):
         ax.bar(range(len(A)), np.nan_to_num(vals), color=cols, width=0.68, edgecolor="white", linewidth=1.0)
         for i, v in enumerate(vals):
             if np.isfinite(v):
-                ax.text(i, v + (0.02 * (np.nanmax(np.abs(vals)) or 1)) * (1 if v >= 0 else -4), f"{v:.0f}" if abs(v) >= 10 else f"{v:.1f}",
-                        ha="center", va="bottom", fontsize=7, color="#0b0b0b")
+                pad = 0.03 * (np.nanmax(np.abs(vals)) or 1)
+                ax.text(i, v + pad if v >= 0 else v - pad, f"{v:.0f}" if abs(v) >= 10 else f"{v:.1f}",
+                        ha="center", va="bottom" if v >= 0 else "top", fontsize=7, color="#0b0b0b")
+        lo, hi = np.nanmin(np.append(vals, 0)), np.nanmax(np.append(vals, 0))
+        ax.set_ylim(lo - 0.14 * (hi - lo) if lo < 0 else 0, hi + 0.14 * (hi - lo))
         ax.axhline(0, color="#8a8984", lw=0.8)
         ax.set_xticks(range(len(A)))
-        ax.set_xticklabels([LABEL[c].replace(" LLM", "\nLLM") for c in A.index], fontsize=6.8)
+        short = {"no_ai": "BAS\nonly", "rule_based": "Rule-\nbased", "reactive": "Reactive\nLLM", "polling": "Polling\nLLM",
+                 "ambient": "Ambient\nLLM"}
+        ax.set_xticklabels([short.get(c, LABEL[c]) for c in A.index], fontsize=6.6)
         ax.set_title(title, fontsize=8.2, loc="left")
         ax.grid(axis="x", visible=False)
     fig.tight_layout()
@@ -169,7 +239,8 @@ def fig_compute(agg):
     import matplotlib.pyplot as plt
     A = agg.set_index("config")
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.7))
-    llm = [c for c in ["reactive", "polling", "ambient", "ambient_qwen", "reactive_qwen"] if c in A.index]
+    full = A["n_scen"].max()
+    llm = [c for c in ["reactive", "polling", "ambient", "ambient_qwen", "reactive_qwen"] if c in A.index and A.loc[c, "n_scen"] == full]
     ax = axs[0]
     for c in llm:
         base = c.split("_")[0]
@@ -234,32 +305,90 @@ def fig_faults(df):
     plt.close(fig)
 
 
-def fig_ablation(agg):
+def fig_ablation(ab):
+    """Paired differences (variant minus full ambient agent) on the scenarios each variant was run on."""
     import matplotlib.pyplot as plt
-    A = agg.set_index("config")
-    cfgs = [c for c in ["ambient", "ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory",
-                        "ambient_high_reasoning", "ambient_qwen"] if c in A.index]
-    if len(cfgs) < 2:
+    if ab is None or ab.empty:
         return
-    panels = [("discomfort_red_pct", "Discomfort reduction (%)"), ("repair_rate", "Faults repaired (%)"),
-              ("hvac_save_pct", "HVAC elec. saving (%)"), ("false_wo", "False dispatches")]
-    fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.6), sharey=True)
+    rows = []
+    for c in ABL_ORDER:
+        sub = ab[ab.config.isin(["ambient", c])]
+        if c not in set(sub.config):
+            continue
+        a, b = sub[sub.config == "ambient"].iloc[0], sub[sub.config == c].iloc[0]
+        rows.append((c, b["subset"], {k: b[k] - a[k] for k in ["discomfort_red_pct", "repair_rate", "hvac_save_pct", "false_wo", "ktok_per_day"]}))
+    if not rows:
+        return
+    panels = [("discomfort_red_pct", "Discomfort reduction (pp)"), ("repair_rate", "Faults repaired (pp)"),
+              ("hvac_save_pct", "HVAC elec. saving (pp)"), ("false_wo", "False dispatches (count)")]
+    fig, axs = plt.subplots(1, 4, figsize=(7.2, 0.5 + 0.34 * len(rows) + 0.6), sharey=True)
     for ax, (col, title) in zip(axs, panels):
-        v = A.loc[cfgs, col].values
-        ax.barh(range(len(cfgs)), np.nan_to_num(v), color=["#2a78d6"] + ["#9fc3ee"] * (len(cfgs) - 1), height=0.62,
-                edgecolor="white")
+        v = np.array([r[2][col] for r in rows], dtype=float)
+        ax.barh(range(len(rows)), np.nan_to_num(v), color=["#2a78d6" if x >= 0 else "#eb6834" for x in v] if col != "false_wo"
+                else ["#eb6834" if x > 0 else "#2a78d6" for x in v], height=0.6, edgecolor="white")
+        span = max(np.nanmax(np.abs(v)), 1.0)
         for i, x in enumerate(v):
             if np.isfinite(x):
-                ax.text(x, i, f" {x:.0f}", va="center", fontsize=6.8)
-        ax.set_title(title, fontsize=8, loc="left")
+                ax.text(x + (0.04 * span if x >= 0 else -0.04 * span), i, f"{x:+.0f}" if abs(x) >= 1 or x == 0 else f"{x:+.1f}",
+                        va="center", ha="left" if x >= 0 else "right", fontsize=6.6)
+        ax.set_xlim(-1.45 * span, 1.45 * span)
+        ax.set_title(title, fontsize=7.6, loc="left")
         ax.axvline(0, color="#8a8984", lw=0.8)
         ax.grid(axis="y", visible=False)
-    axs[0].set_yticks(range(len(cfgs)))
-    axs[0].set_yticklabels([LABEL[c] + f" (n={int(A.loc[c, 'n_scen'])})" for c in cfgs], fontsize=6.8)
+    axs[0].set_yticks(range(len(rows)))
+    short = {"ambient_no_occupant": "No occupant stream", "ambient_no_nbm": "No NBM detectors", "ambient_standard_tier": "Standard points only",
+             "ambient_no_memory": "No memory", "ambient_high_reasoning": "High reasoning effort", "ambient_qwen": "Qwen3.6-27B model",
+             "polling": "2-h polling instead of gate"}
+    axs[0].set_yticklabels([f"{short.get(c, c)} ({sub.replace(',', ', ')})" for c, sub, _ in rows], fontsize=6.6)
     axs[0].invert_yaxis()
     fig.tight_layout()
     save(fig, "fig_ablation")
     plt.close(fig)
+
+
+def overall_table(agg):
+    A = agg.set_index("config")
+    cfgs = [c for c in MAIN if c in A.index]
+    rows = [("Scenarios evaluated", "n_scen", 0), ("Electricity, building (MWh)", "elec_mwh", 1), ("HVAC electricity saving (%)", "hvac_save_pct", 1),
+            ("Gas saving (%)", "gas_save_pct", 1), ("Energy cost saving (%)", "cost_save_pct", 1), ("CO~2~ saving (%)", "co2_save_pct", 1),
+            ("Discomfort, PMV beyond ±0.5 (k person-h)", "discomfort_kph", 1), ("Discomfort reduction (%)", "discomfort_red_pct", 1),
+            ("Band violation, 20.5–24.5 °C (K·h)", "band_kh", 0), ("Band violation reduction (%)", "band_red_pct", 0),
+            ("Complaints generated", "complaints", 0), ("Faults dispatched (%)", "det_rate", 0), ("Faults repaired (%)", "repair_rate", 0),
+            ("Diagnosis accuracy (%)", "diag_acc", 0), ("Work orders / no fault found", None, 0), ("Zone localisation (%)", "zone_acc", 0),
+            ("Mean DR shed (kW)", "dr_shed_kw", 0), ("Wake-ups per day", "inv_per_day", 1), ("LLM tokens per day (k)", "ktok_per_day", 0),
+            ("LLM time per day (min)", "llm_min_per_day", 1)]
+    lines = ["| Metric | " + " | ".join(LABEL[c] for c in cfgs) + " |", "|---" * (len(cfgs) + 1) + "|"]
+    for name, col, nd in rows:
+        if col is None:
+            vals = [f"{int(A.loc[c, 'n_wo'])} / {int(A.loc[c, 'false_wo'])}" if c != "no_ai" else "--" for c in cfgs]
+        else:
+            vals = []
+            for c in cfgs:
+                v = A.loc[c, col]
+                if c == "no_ai" and col in ("diag_acc", "zone_acc", "inv_per_day", "ktok_per_day", "llm_min_per_day", "dr_shed_kw",
+                                            "det_rate", "repair_rate") or (c == "rule_based" and col in ("inv_per_day", "ktok_per_day", "llm_min_per_day")):
+                    vals.append("--")
+                else:
+                    vals.append(fmt(v, nd).replace("{,}", ","))
+        lines.append(f"| {name} | " + " | ".join(vals) + " |")
+    (ROOT / "paper/table_overall.md").write_text("\n".join(lines) + "\n")
+
+
+def ablation_table(ab):
+    if ab is None or ab.empty:
+        return
+    lines = ["| Variant | Scenarios | Discomfort red. (%) | Faults repaired (%) | Diagnosis acc. (%) | False dispatches | HVAC elec. saving (%) | Wake-ups / day | k tokens / day |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for c in ABL_ORDER:
+        sub = ab[ab.config.isin(["ambient", c])]
+        if c not in set(sub.config):
+            continue
+        for cfg in ["ambient", c]:
+            r = sub[sub.config == cfg].iloc[0]
+            name = "Full ambient agent" if cfg == "ambient" else "**" + LABEL[cfg] + "**"
+            lines.append(f"| {name} | {r['subset'].replace(',', ', ')} | {r.discomfort_red_pct:.1f} | {r.repair_rate:.0f} | "
+                         f"{fmt(r.diag_acc, 0)} | {int(r.false_wo)} | {r.hvac_save_pct:.1f} | {r.inv_per_day:.1f} | {r.ktok_per_day:.0f} |")
+    (ROOT / "paper/table_ablation.md").write_text("\n".join(lines) + "\n")
 
 
 def fig_episode(scn="S1_summer", zone="ZN-Core_mid"):
@@ -281,14 +410,23 @@ def fig_episode(scn="S1_summer", zone="ZN-Core_mid"):
         if cfg != "no_ai":
             for o in wo:
                 c = dt.datetime.fromisoformat(o["created"])
-                ok = o["status"] == "repaired"
-                axs[1].scatter(c, {"reactive": 1, "ambient": 0}[cfg], marker="v" if ok else "x", s=30 if ok else 20,
-                               color=COL[cfg], zorder=3)
+                st = o["status"]
+                y = {"reactive": 1, "ambient": 0}[cfg]
+                if st == "repaired":
+                    axs[1].scatter(c, y, marker="v", s=34, color=COL[cfg], zorder=3)
+                elif st == "no_fault_found":
+                    axs[1].scatter(c, y, marker="x", s=22, color=COL[cfg], zorder=3)
+                else:
+                    axs[1].scatter(c, y, marker="o", s=26, facecolor="white", edgecolor=COL[cfg], linewidth=1.2, zorder=3)
         else:
             tt = [dt.datetime.fromisoformat(m["time"]) for m in msgs if m["truth_kind"] in ("hot", "cold")]
             axs[1].scatter(tt, [2] * len(tt), marker="|", s=40, color="#52514e")
     axs[0].set_ylabel("Discomfort (person-h per h)")
-    axs[0].legend(ncol=3, fontsize=7, loc="upper left")
+    axs[0].legend(ncol=3, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
+    for mk, lab, kw in [("v", "repaired", {"color": "#52514e"}), ("x", "no fault found", {"color": "#52514e"}),
+                        ("o", "open at end of week", {"facecolor": "white", "edgecolor": "#52514e"})]:
+        axs[1].scatter([], [], marker=mk, s=24, label=lab, **kw)
+    axs[1].legend(ncol=3, fontsize=6.6, loc="lower center", bbox_to_anchor=(0.5, -0.62), frameon=False)
     axs[1].set_yticks([0, 1, 2])
     axs[1].set_yticklabels(["Ambient: work orders", "Reactive: work orders", "Occupant messages"], fontsize=7)
     axs[1].set_ylim(-0.6, 2.6)
@@ -311,7 +449,7 @@ def main():
     agg.to_csv(ROOT / "results/summary.csv", index=False)
     # ablations are compared on the scenarios they were run on
     abl = []
-    for c in ["ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory", "ambient_high_reasoning", "ambient_qwen"]:
+    for c in ABL_ORDER:
         sc = set(df[df.config == c].scenario)
         if sc:
             sub = df[df.scenario.isin(sc)]
@@ -322,10 +460,23 @@ def main():
         ab = pd.concat(abl)
         ab.to_csv(ROOT / "results/ablation_pairs.csv", index=False)
     macros(agg, df)
+    per_scenario_table(df)
+    extra = []
+    for other, tag in [("rule_based", "Rule"), ("reactive", "Rea"), ("polling", "Pol")]:
+        if other in set(df.config):
+            m = matched_ttd(df, "ambient", other)
+            print("matched TTD ambient vs", other, m)
+            extra += [f"\\newcommand{{\\MatchN{tag}}}{{{m['n_both']}}}", f"\\newcommand{{\\MatchTtdAmb{tag}}}{{{fmt(m['ttd_a'])}}}",
+                      f"\\newcommand{{\\MatchTtd{tag}}}{{{fmt(m['ttd_b'])}}}", f"\\newcommand{{\\OnlyAmbVs{tag}}}{{{m['only_a']}}}",
+                      f"\\newcommand{{\\Only{tag}VsAmb}}{{{m['only_b']}}}"]
+    with open(ROOT / "paper/results_macros.tex", "a") as fh:
+        fh.write("\n".join(extra) + "\n")
     fig_kpis(agg)
     fig_compute(agg)
     fig_faults(df)
-    fig_ablation(agg)
+    fig_ablation(ab if abl else None)
+    ablation_table(ab if abl else None)
+    overall_table(agg)
     for s in SCEN:
         fig_episode(s)
     pd.set_option("display.width", 250)

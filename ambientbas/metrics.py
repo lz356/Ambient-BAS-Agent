@@ -89,10 +89,12 @@ def fault_metrics(injections: list[dict], orders: list[dict], end: dt.datetime) 
         hit = None
         for o in orders:
             c = dt.datetime.fromisoformat(o["created"])
-            if c >= start - dt.timedelta(minutes=5) and o["equipment"] in owners:
+            if c > start and o["equipment"] in owners:
                 if hit is None or c < dt.datetime.fromisoformat(hit["created"]):
                     hit = o
-        repaired = next((o for o in orders if any(f["id"] == inj["id"] for f in o["found"])), None)
+        # a repair counts only if the order was written after the fault started (no credit for lucky early dispatches)
+        repaired = next((o for o in orders if any(f["id"] == inj["id"] for f in o["found"])
+                         and dt.datetime.fromisoformat(o["created"]) > start), None)
         rows.append({
             "id": inj["id"], "type": inj["type"], "target": inj["target"], "start": inj["start"],
             "detected": hit is not None,

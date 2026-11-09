@@ -1,0 +1,137 @@
+[
+ {
+  "id": "WO001",
+  "created": "2023-06-19T09:30:00",
+  "equipment": "VAV-Core_bottom",
+  "category": "controller_tuning_or_frozen",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "repaired",
+  "closed": "2023-06-20T07:30:00",
+  "found": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "ZN-Core_bottom/ZN-T"
+   }
+  ],
+  "note": "wrong_category",
+  "description": "Cooling loop stuck at ~52% with zone at cooling set point (ZN-T 24.1 vs CLG-SP 24.0). DA-F-SP ramping continuously 2.9->6.4 over 2h, damper 0->68%, driving AHU-1 fan power from 2.6 to 6.7 kW and DSP to 375 Pa. Zone satisfied; airflow demand appears runaway/frozen. Please inspect and re-tune/recalibrate the VAV controller loop."
+ },
+ {
+  "id": "WO002",
+  "created": "2023-06-19T12:35:00",
+  "equipment": "AHU-4",
+  "category": "economizer_fault",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-19T16:35:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "OA damper ~51% open with OA-T 26.3 C > RA-T 23.8 C (economizer should be at minimum OA; ECON-EN=0 but OAD still modulating). Result: MA-T 25.1 vs MA-T-SP 12.35, cooling coil working hard, SA-T 12.9 at SP 12.8 (NBM anomaly z=-7.3), duct static 372 Pa near SP 375 (z=+6.0). Suspect economizer/OA damper actuator stuck or control fault. Please inspect AHU-4 OA damper and economizer controls."
+ },
+ {
+  "id": "WO003",
+  "created": "2023-06-19T13:25:00",
+  "equipment": "VAV-Perimeter_bot_ZN_3",
+  "category": "controller_tuning_or_frozen",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-20T07:15:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "Cooling loop runaway: CLG-LOOP climbed 6%->44% over 6 h while ZN-T stable at CLG-SP 24.0 C; DA-F now 0.87 (model expects 0.39, z=+6.4). Airflow follows set point, so box delivers but loop is winding up unnecessarily \u2014 same signature as WO001 (VAV-Core_bottom). Check/tune or reset the zone cooling loop; no comfort complaint yet."
+ },
+ {
+  "id": "WO004",
+  "created": "2023-06-20T11:20:00",
+  "equipment": "AHU-4",
+  "category": "fan_failure",
+  "urgency": "urgent",
+  "source": "ai",
+  "status": "repaired",
+  "closed": "2023-06-20T13:20:00",
+  "found": [
+   {
+    "id": "inj-0003",
+    "type": "supply_fan_failure",
+    "target": "AHU-4"
+   }
+  ],
+  "note": "",
+  "description": "Critical BAS alarm FAN-FAIL: supply fan commanded on (SF-CMD=1) but status off, 0 A, 0 Hz, SA-F ~0. Basement AHU down during occupied hours. Inspect motor/starter/VFD/breaker."
+ },
+ {
+  "id": "WO005",
+  "created": "2023-06-20T15:55:00",
+  "equipment": "AHU-4",
+  "category": "controller_tuning_or_frozen",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-21T09:45:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "OA damper commanded to ~50% while ECON-EN=0 during 37\u00b0C heat wave (should be minimum OA). OAD-CMD climbed from 15% to 50% over 6 h tracking rising OA-T; MA-T 30.5\u00b0C vs SP 12.3, cooling coil at 42% absorbing ~89 kBtu/h of unwanted heat. Damper physically tracks command (POS\u2248CMD), so fault is in the AHU-4 controller logic/minimum-OA or economizer enable logic. Note: WO002 (06-19) found no economizer"
+ },
+ {
+  "id": "WO006",
+  "created": "2023-06-21T09:45:00",
+  "equipment": "VAV-Perimeter_bot_ZN_2",
+  "category": "controller_tuning_or_frozen",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-21T13:45:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "Zone satisfied (ZN-T 23.9 C at/below CLG-SP 24.0) but VAV holds ~58% damper / 1.07 kg/s airflow (near max, DA-F-SP 1.08) with CLG-LOOP 38% for ~1 h+. Loop not throttling to minimum flow per SoO; wastes fan/chiller energy and risks overcooling. Check zone cooling loop tuning/integral windup and airflow controller."
+ },
+ {
+  "id": "WO007",
+  "created": "2023-06-21T10:30:00",
+  "equipment": "VAV-Perimeter_top_ZN_2",
+  "category": "controller_tuning_or_frozen",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-21T14:30:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "NBM anomaly: DA-F 1.12-1.18 vs expected 0.75 for ~1 h. Zone satisfied (ZN-T 23.8 C at CLG-SP 24.0) but VAV holds high flow: DMPR 58%, CLG-LOOP 42%, DA-F tracking SP 1.15, DA-T 12.7. Controller not throttling to min flow despite satisfied zone (SoO violation). Sensor consistent with DMPR-POS and DA-F-SP, so not a sensor fault. Similar issue dispatched on VAV-Perimeter_bot_ZN_2 (WO006) same morning "
+ },
+ {
+  "id": "WO008",
+  "created": "2023-06-21T13:25:00",
+  "equipment": "AHU-2",
+  "category": "valve_stuck_or_leaking",
+  "urgency": "urgent",
+  "source": "ai",
+  "status": "repaired",
+  "closed": "2023-06-21T15:25:00",
+  "found": [
+   {
+    "id": "inj-0004",
+    "type": "cooling_coil_valve_stuck_closed",
+    "target": "AHU-2"
+   }
+  ],
+  "note": "",
+  "description": "Urgent: AHU-2 cooling not working during 35.6 C heat. SA-T 30.4 C vs SA-T-SP 12.8 C; CCV-POS 0.3% with CC-WF 0.0 despite CHW available (CC-EWT 6.5 C, CC-LWT 6.7 C, CC-DP 116). MA-T 29.3 C. Cooling coil valve not opening \u2014 suspect stuck valve or controller failure. All AHU-2 zones (floors 2-11) receiving warm air; floor-10 south zone at 30.4 C with occupant heat complaint (M0027)."
+ },
+ {
+  "id": "WO009",
+  "created": "2023-06-23T09:15:00",
+  "equipment": "VAV-Basement",
+  "category": "sensor_fault",
+  "urgency": "normal",
+  "source": "ai",
+  "status": "no_fault_found",
+  "closed": "2023-06-23T13:15:00",
+  "found": [],
+  "note": "Technician inspected the equipment and found no fault.",
+  "description": "Repeated occupant cold reports (M0008 06-19, M0021 06-20, M0047/M0049 06-23) from basement/loading dock while ZN-Basement/ZN-T reads 23.7 C (in band). VAV-Basement delivers 13.1 C air at flow SP 2.33 with RHV 0.1% \u2014 no reheat ever called. Suspect zone sensor bias/placement (storage/loading dock colder than sensor location) and/or missing reheat control. Please verify sensor placement vs loading do"
+ }
+]
