@@ -132,7 +132,7 @@ How to work:
 - For every occupant message: call link_message_to_zone (zone id or null and category), then reply_to_message.
   Off-topic (non-HVAC) messages: reply politely and forward via notify_operator; no HVAC action.
 - Machine events may be false alarms or side effects of your own overrides; judge them. Your own past actions are listed below.
-- Keep notes in update_case_notes for multi-day issues. Be efficient: use few tool calls (<= 10), then call finish.
+- Keep notes in update_case_notes for multi-day issues. Be efficient: use few tool calls (<= 8, batch several actions per turn), then call finish.
 
 {card}
 """
@@ -154,7 +154,7 @@ FOLLOWUP = _fn("schedule_followup", "Ask to be woken up again after 'hours' (1-2
 
 class LLMAgent:
     def __init__(self, mode: str, llm: LLM, tiers, use_memory: bool = True, use_occupant: bool = True,
-                 use_events: bool = True, poll_hours: float = 2.0, batch_min: float = 10.0, max_iter: int = 12,
+                 use_events: bool = True, poll_hours: float = 2.0, batch_min: float = 20.0, max_iter: int = 10,
                  transcript=None):
         self.mode, self.llm, self.tiers = mode, llm, tiers
         self.name = f"llm_{mode}"
@@ -193,7 +193,7 @@ class LLMAgent:
                     if urgent or t - self.pending_events[0].time >= self.batch:
                         reason = reason or "event"
                 hb_key = (t.date(), t.hour)
-                if t.minute < 5 and t.hour in (7, 19) and t.weekday() < 6 and hb_key not in self.done_heartbeat:
+                if t.minute < 5 and t.hour in (7, 19) and t.weekday() < 5 and hb_key not in self.done_heartbeat:
                     self.done_heartbeat.add(hb_key)
                     reason = reason or "heartbeat"
                 due = [f for f in self.followups if f[0] <= t]

@@ -19,13 +19,14 @@ NAMES = {"s1_summer": "S1_summer", "s2_summer": "S2_summer", "s3_spring": "S3_sp
          "s5_fall": "S5_fall", "s6_heatwave": "S6_heatwave"}
 PLANS = {
     "cheap": [(s, c) for c in ("no_ai", "rule_based", "fault_free") for s in SCN],
-    "main": [(s, c) for c in ("ambient", "reactive", "polling") for s in SCN],
-    "ablation": [(s, c) for c in ("ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory")
-                 for s in ("s1_summer", "s2_summer", "s3_spring")],
-    "ablation2": [(s, c) for c in ("ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory")
-                  for s in ("s4_winter", "s5_fall", "s6_heatwave")],
+    "main": [(s, c) for c in ("ambient", "reactive") for s in SCN],
+    "polling": [(s, "polling") for s in ("s1_summer", "s2_summer", "s6_heatwave")],
+    "ablation": [(s, c) for c in ("ambient_no_occupant", "ambient_no_nbm") for s in ("s1_summer", "s2_summer", "s3_spring")]
+                + [(s, c) for c in ("ambient_standard_tier", "ambient_no_memory") for s in ("s1_summer", "s6_heatwave")],
+    "reasoning": [(s, "ambient_high_reasoning") for s in ("s1_summer",)],
+    "polling2": [(s, "polling") for s in ("s3_spring", "s4_winter", "s5_fall")],
+    "ablation2": [(s, c) for c in ("ambient_no_occupant", "ambient_no_nbm") for s in ("s4_winter", "s5_fall", "s6_heatwave")],
     "qwen": [(s, c) for c in ("ambient_qwen", "reactive_qwen") for s in SCN],
-    "reasoning": [(s, "ambient_high_reasoning") for s in ("s1_summer", "s6_heatwave", "s4_winter")],
 }
 
 

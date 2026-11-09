@@ -220,7 +220,7 @@ def update_case_notes(c: ToolContext, case: str, note: str) -> dict:
     return {"status": "saved"}
 
 
-def link_message_to_zone(c: ToolContext, message_id: str, zone: str | None, category: str) -> dict:
+def link_message_to_zone(c: ToolContext, message_id: str, category: str = "other", zone: str | None = None) -> dict:
     """The agent's interpretation of a free-text message (used for metrics and for grouping)."""
     m = c.inbox.get(message_id)
     if m is None:

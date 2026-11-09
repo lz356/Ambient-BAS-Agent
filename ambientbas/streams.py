@@ -72,7 +72,7 @@ class Message:
 
 
 class OccupantStream:
-    def __init__(self, seed: int, p_report: float = 0.25, offtopic_per_day: float = 2.0,
+    def __init__(self, seed: int, p_report: float = 0.2, offtopic_per_day: float = 2.0,
                  max_per_zone_hour: int = 2, iaq_p_per_hour: float = 0.25):
         self.rng = random.Random(seed)
         self.p_report = p_report
