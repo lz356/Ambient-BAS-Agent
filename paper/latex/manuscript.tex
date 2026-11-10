@@ -18,32 +18,32 @@ handler left running at night is visible only to someone who watches the
 data continuously and listens to the occupants. This paper studies the
 feasibility of an \emph{ambient} LLM operator for building automation
 systems (BAS). The operator is an always-on agent that receives occupant
-and facility-manager messages together with BAS telemetry. It wakes
-itself when inexpensive detectors (normal-behaviour models, rules,
-alarms, grid signals) or people raise something, investigates through
-tools, and acts within a safety envelope. Its actions are temporary
+and facility-manager messages together with BAS telemetry, investigates
+through tools, and acts within a safety envelope through temporary
 set-point changes, work orders, replies and notifications. It was
 evaluated in closed loop on an open-source, EnergyPlus-driven emulated
-BAS of a 12-storey office, in 6 seasonal one-week scenarios. The
-scenarios contained 23 injected faults, simulated occupant messages and
-a simulated maintenance crew. With a locally hosted open-weight model,
-the operator repaired 52\% of the faults and saved 11.8\% of HVAC
-electricity. A rule-based supervisory layer achieved 43\% and 5.8\%, and
-a reactive copilot with the same model and tools 35\% and 7.1\%.
-Inference cost 12.6 wake-ups and 339 thousand tokens per building-day.
-Both LLM paradigms reduced thermal discomfort by about 8\%. Always-on
-attention added value through faults that nobody feels. Occupant
-complaints, in turn, revealed faults that the control loop hides. The
-main obstacle was precision: 42 of 65 work orders found no fault, mostly
-because of missing site knowledge.
+BAS of a 12-storey office, in 6 seasonal one-week scenarios with 23
+injected faults, simulated occupant messages and a simulated maintenance
+crew, using local open-weight models. Always-on agents repaired 52--57\%
+of the faults and saved 11.8--13.4\% of HVAC electricity. A reactive
+copilot with the same model and tools achieved 35\% and 7.1\%, and a
+rule-based layer 43\% and 5.8\%. The gap came from faults that nobody
+feels and was reproduced with a second model. Occupant messages revealed
+faults hidden by the control loop and drove the comfort gains, but
+caused most false dispatches. An event-driven attention gate matched a
+two-hourly polling clock on outcomes at similar cost (about 12 wake-ups
+and 300--340 thousand tokens per building-day), while replying three
+times faster and shedding more load during demand response. Precision
+was the main obstacle: 42 of 65 work orders found no fault, mostly owing
+to missing site knowledge.
 
 \end{abstract}
 \begin{highlights}
 \item An always-on LLM operator fuses occupant messages and BAS data and acts unprompted
-\item Cheap detectors decide when the LLM wakes; the LLM interprets, investigates and acts
 \item Tested in closed loop on an EnergyPlus-driven emulated BAS with 23 labelled faults
-\item Versus a reactive copilot: 52% vs 35% of faults repaired, 11.8% vs 7.1% HVAC saving
-\item Main obstacle: most work orders found no fault, owing to missing site knowledge
+\item Agents that watch the data repaired 1.5–2.3 times as many faults as reactive copilots
+\item Occupant messages drive the comfort gains but also most of the false dispatches
+\item An event-driven attention gate matched a 2-h polling clock but responded faster
 \end{highlights}
 \begin{keyword}
 ambient artificial intelligence \sep large language model agent \sep building automation system \sep fault detection and diagnosis \sep occupant complaints \sep building energy management
@@ -58,17 +58,17 @@ ambient artificial intelligence \sep large language model agent \sep building au
   An always-on LLM operator fuses occupant messages and BAS data and
   acts unprompted
 \item
-  Cheap detectors decide when the LLM wakes; the LLM interprets,
-  investigates and acts
-\item
   Tested in closed loop on an EnergyPlus-driven emulated BAS with 23
   labelled faults
 \item
-  Versus a reactive copilot: 52\% vs 35\% of faults repaired, 11.8\% vs
-  7.1\% HVAC saving
+  Agents that watch the data repaired 1.5--2.3 times as many faults as
+  reactive copilots
 \item
-  Main obstacle: most work orders found no fault, owing to missing site
-  knowledge
+  Occupant messages drive the comfort gains but also most of the false
+  dispatches
+\item
+  An event-driven attention gate matched a 2-h polling clock but
+  responded faster
 \end{itemize}
 
 % abstract (in frontmatter)\label{abstract}
@@ -81,24 +81,24 @@ handler left running at night is visible only to someone who watches the
 data continuously and listens to the occupants. This paper studies the
 feasibility of an \emph{ambient} LLM operator for building automation
 systems (BAS). The operator is an always-on agent that receives occupant
-and facility-manager messages together with BAS telemetry. It wakes
-itself when inexpensive detectors (normal-behaviour models, rules,
-alarms, grid signals) or people raise something, investigates through
-tools, and acts within a safety envelope. Its actions are temporary
+and facility-manager messages together with BAS telemetry, investigates
+through tools, and acts within a safety envelope through temporary
 set-point changes, work orders, replies and notifications. It was
 evaluated in closed loop on an open-source, EnergyPlus-driven emulated
-BAS of a 12-storey office, in 6 seasonal one-week scenarios. The
-scenarios contained 23 injected faults, simulated occupant messages and
-a simulated maintenance crew. With a locally hosted open-weight model,
-the operator repaired 52\% of the faults and saved 11.8\% of HVAC
-electricity. A rule-based supervisory layer achieved 43\% and 5.8\%, and
-a reactive copilot with the same model and tools 35\% and 7.1\%.
-Inference cost 12.6 wake-ups and 339 thousand tokens per building-day.
-Both LLM paradigms reduced thermal discomfort by about 8\%. Always-on
-attention added value through faults that nobody feels. Occupant
-complaints, in turn, revealed faults that the control loop hides. The
-main obstacle was precision: 42 of 65 work orders found no fault, mostly
-because of missing site knowledge.
+BAS of a 12-storey office, in 6 seasonal one-week scenarios with 23
+injected faults, simulated occupant messages and a simulated maintenance
+crew, using local open-weight models. Always-on agents repaired 52--57\%
+of the faults and saved 11.8--13.4\% of HVAC electricity. A reactive
+copilot with the same model and tools achieved 35\% and 7.1\%, and a
+rule-based layer 43\% and 5.8\%. The gap came from faults that nobody
+feels and was reproduced with a second model. Occupant messages revealed
+faults hidden by the control loop and drove the comfort gains, but
+caused most false dispatches. An event-driven attention gate matched a
+two-hourly polling clock on outcomes at similar cost (about 12 wake-ups
+and 300--340 thousand tokens per building-day), while replying three
+times faster and shedding more load during demand response. Precision
+was the main obstacle: 42 of 65 work orders found no fault, mostly owing
+to missing site knowledge.
 
 \section{1. Introduction}\label{introduction}
 
@@ -583,7 +583,12 @@ reasoning effort, temperature 0.2). Ablations of the ambient agent
 remove the occupant stream (occupant messages are neither delivered nor
 answered), the NBM detectors, or the working memory; restrict the
 visible points to the standard tier of today's BAS; raise the reasoning
-effort; or replace the model with Qwen3.6-27B (dense, served by Ollama).
+effort; or replace the model with Qwen3.6-27B (dense, served by Ollama);
+the reactive paradigm was also run with Qwen3.6-27B to check that the
+paradigm comparison does not depend on the model. Removing the occupant
+stream or the detectors and changing the model were run on all
+scenarios; for cost reasons the standard-tier and no-memory variants
+were run on S1 and S6 and the high-reasoning variant on S1 only.
 
 \subsection{4.6. Metrics}\label{metrics}
 
@@ -627,61 +632,94 @@ streams are identical up to the effect of the agent's own actions.
 
 \subsection{5.1. Overall outcomes}\label{overall-outcomes}
 
-Table 3 and Fig. 2 summarise the 6 scenarios (42 building-days). The
-ambient agent achieved the largest HVAC electricity saving (11.8\%
-against the BAS alone, compared with 7.1\% for the reactive copilot and
-5.8\% for the rule-based layer), the largest energy-cost and
-CO\textsubscript{2} savings (2.7\% and 4.0\%), the largest reduction of
-occupied temperature-band violations (69\%, against 56\% and 55\%) and
-the highest share of faults repaired (52\%, against 35\% and 43\%).
-Whole-building savings are small (cost 2.7\%) because plug and lighting
-loads, which no agent touches, dominate the electricity bill of the
-large office; the HVAC share is the relevant scale for a supervisory
-layer.
+Table 3 and Fig. 2 summarise the 6 scenarios (42 building-days). The two
+always-on paradigms---the ambient agent woken by the attention gate and
+the polling agent woken every 2 h---formed a clear group ahead of the
+others. They repaired 52\% and 57\% of the faults (reactive copilot
+35\%, rules 43\%), saved 11.8\% and 13.4\% of HVAC electricity (copilot
+7.1\%, rules 5.8\%) and reduced occupied temperature-band violations by
+69\% and 67\% (copilot 56\%, rules 55\%). Whole-building cost savings
+are small (2.7--3.5\%) because plug and lighting loads, which no agent
+touches, dominate the electricity bill of the large office; the HVAC
+share is the relevant scale for a supervisory layer.
 
-On occupant-weighted thermal discomfort the two LLM paradigms were tied
-(7.7\% and 7.5\% reduction; complaints −15.2\% and −14.9\%), and both
-clearly outperformed the rule-based layer, whose fixed ±1 K nudges and
-repairs \emph{increased} PMV discomfort by -3.8\%. Answering people is
-what the reactive copilot is built for, so parity on this metric is
-expected; the difference between the paradigms lies in what happens when
-nobody writes.
+All LLM paradigms reduced occupant-weighted thermal discomfort (ambient
+7.7\%, polling 15.7\%, copilot 7.5\%), whereas the rule-based layer,
+with fixed ±1 K nudges, \emph{increased} it by -3.8\%. Between the two
+always-on paradigms the polling agent was better on discomfort in five
+of six scenarios. It made fewer single-zone offsets (201 against 272)
+and more supply-air temperature resets at the air handler (130 against
+83). Seeing two hours of messages at once apparently led it to treat
+many ``too cold'' reports as one system-level cause, cold supply air at
+minimum flow, rather than answering them one by one.
 
-\begin{longtable}[]{@{}lllll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
 \caption{Table 3. Outcomes summed over the 6 one-week scenarios (savings
 relative to the BAS-only run of the same scenario and random seed). Work
 orders / no fault found: total orders written and those closed without
 finding a fault.}\tabularnewline
 \toprule\noalign{}
-Metric & BAS only & Rule-based & Reactive LLM & Ambient LLM \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+BAS only
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rule-based
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reactive LLM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Polling LLM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ambient LLM
+\end{minipage} \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-Metric & BAS only & Rule-based & Reactive LLM & Ambient LLM \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+BAS only
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rule-based
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reactive LLM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Polling LLM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ambient LLM
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Scenarios evaluated & 6 & 6 & 6 & 6 \\
-Electricity, building (MWh) & 743.1 & 730.2 & 727.4 & 717.1 \\
-HVAC electricity saving (\%) & 0.0 & 5.8 & 7.1 & 11.8 \\
-Gas saving (\%) & 0.0 & 12.4 & 6.0 & 7.3 \\
-Energy cost saving (\%) & 0.0 & 1.3 & 1.7 & 2.7 \\
-CO\textsubscript{2} saving (\%) & 0.0 & 2.8 & 2.6 & 4.0 \\
-Discomfort, PMV beyond ±0.5 (k person-h) & 83.1 & 86.3 & 76.9 & 76.7 \\
-Discomfort reduction (\%) & 0.0 & -3.8 & 7.5 & 7.7 \\
-Band violation, 20.5--24.5 °C (K·h) & 1,515 & 688 & 670 & 474 \\
-Band violation reduction (\%) & 0 & 55 & 56 & 69 \\
-Complaints generated & 2,047 & 1,951 & 1,741 & 1,735 \\
-Faults dispatched (\%) & -- & 52 & 39 & 65 \\
-Faults repaired (\%) & -- & 43 & 35 & 52 \\
-Diagnosis accuracy (\%) & -- & 67 & 44 & 67 \\
-Work orders / no fault found & -- & 24 / 11 & 70 / 57 & 65 / 42 \\
-Zone localisation (\%) & -- & 90 & 90 & 92 \\
-Mean DR shed (kW) & -- & 45 & 40 & 106 \\
-Wake-ups per day & -- & -- & 7.3 & 12.6 \\
-LLM tokens per day (k) & -- & -- & 194 & 339 \\
-LLM time per day (min) & -- & -- & 4.8 & 7.9 \\
+Scenarios evaluated & 6 & 6 & 6 & 6 & 6 \\
+Electricity, building (MWh) & 743.1 & 730.2 & 727.4 & 713.7 & 717.1 \\
+HVAC electricity saving (\%) & 0.0 & 5.8 & 7.1 & 13.4 & 11.8 \\
+Gas saving (\%) & 0.0 & 12.4 & 6.0 & 21.3 & 7.3 \\
+Energy cost saving (\%) & 0.0 & 1.3 & 1.7 & 3.5 & 2.7 \\
+CO\textsubscript{2} saving (\%) & 0.0 & 2.8 & 2.6 & 5.5 & 4.0 \\
+Discomfort, PMV beyond ±0.5 (k person-h) & 83.1 & 86.3 & 76.9 & 70.1 &
+76.7 \\
+Discomfort reduction (\%) & 0.0 & -3.8 & 7.5 & 15.7 & 7.7 \\
+Band violation, 20.5--24.5 °C (K·h) & 1,515 & 688 & 670 & 499 & 474 \\
+Band violation reduction (\%) & 0 & 55 & 56 & 67 & 69 \\
+Complaints generated & 2,047 & 1,951 & 1,741 & 1,670 & 1,735 \\
+Faults dispatched (\%) & -- & 52 & 39 & 70 & 65 \\
+Faults repaired (\%) & -- & 43 & 35 & 57 & 52 \\
+Diagnosis accuracy (\%) & -- & 67 & 44 & 75 & 67 \\
+Work orders / no fault found & -- & 24 / 11 & 70 / 57 & 64 / 36 & 65 /
+42 \\
+Zone localisation (\%) & -- & 90 & 90 & 85 & 92 \\
+Mean DR shed (kW) & -- & 45 & 40 & 67 & 106 \\
+Wake-ups per day & -- & -- & 7.3 & 12.0 & 12.6 \\
+LLM tokens per day (k) & -- & -- & 194 & 309 & 339 \\
+LLM time per day (min) & -- & -- & 4.8 & 7.4 & 7.9 \\
 \end{longtable}
 
 \begin{figure}
@@ -771,26 +809,32 @@ Complaints
 S1 summer & BAS only & 0 / 3 & 0 & 0.0 & 0.0 & 86 & 336 \\
 S1 & Rule-based & 1 / 3 & 0 & -0.9 & 1.2 & 70 & 309 \\
 S1 & Reactive LLM & 2 / 3 & 7 & 3.7 & 13.6 & 82 & 260 \\
+S1 & Polling LLM & 3 / 3 & 4 & 2.9 & 22.7 & 87 & 304 \\
 S1 & Ambient LLM & 2 / 3 & 4 & 3.7 & 8.5 & 92 & 290 \\
 S2 summer & BAS only & 0 / 5 & 0 & 0.0 & 0.0 & 36 & 382 \\
 S2 & Rule-based & 2 / 5 & 0 & 26.9 & 16.3 & 36 & 325 \\
 S2 & Reactive LLM & 1 / 5 & 20 & 21.2 & 6.2 & 42 & 358 \\
+S2 & Polling LLM & 2 / 5 & 9 & 28.1 & 39.3 & 56 & 279 \\
 S2 & Ambient LLM & 3 / 5 & 10 & 29.6 & 26.9 & 44 & 304 \\
 S3 spring & BAS only & 0 / 4 & 0 & 0.0 & 0.0 & 92 & 526 \\
 S3 & Rule-based & 3 / 4 & 3 & 2.0 & -19.6 & 9 & 618 \\
 S3 & Reactive LLM & 1 / 4 & 17 & 4.8 & -8.3 & 27 & 539 \\
+S3 & Polling LLM & 3 / 4 & 3 & 26.2 & -6.3 & 40 & 494 \\
 S3 & Ambient LLM & 2 / 4 & 12 & 18.9 & -14.9 & 11 & 543 \\
 S4 winter & BAS only & 0 / 4 & 0 & 0.0 & 0.0 & 301 & 215 \\
 S4 & Rule-based & 2 / 4 & 3 & -0.1 & 4.9 & 145 & 215 \\
 S4 & Reactive LLM & 1 / 4 & 5 & 0.8 & 20.9 & 196 & 194 \\
+S4 & Polling LLM & 2 / 4 & 8 & 20.9 & 25.9 & 109 & 178 \\
 S4 & Ambient LLM & 2 / 4 & 7 & 1.6 & 14.7 & 110 & 203 \\
 S5 fall & BAS only & 0 / 4 & 0 & 0.0 & 0.0 & 5 & 121 \\
 S5 & Rule-based & 0 / 4 & 0 & -0.1 & 0.3 & 5 & 121 \\
 S5 & Reactive LLM & 0 / 4 & 2 & 0.0 & 22.8 & 5 & 121 \\
+S5 & Polling LLM & 0 / 4 & 3 & 8.8 & 23.9 & 6 & 120 \\
 S5 & Ambient LLM & 0 / 4 & 3 & 2.6 & -8.6 & 5 & 121 \\
 S6 heatwave & BAS only & 0 / 3 & 0 & 0.0 & 0.0 & 996 & 467 \\
 S6 & Rule-based & 2 / 3 & 5 & -5.3 & -13.4 & 424 & 363 \\
 S6 & Reactive LLM & 3 / 3 & 6 & -0.3 & 21.8 & 318 & 269 \\
+S6 & Polling LLM & 3 / 3 & 9 & 0.4 & 9.2 & 201 & 295 \\
 S6 & Ambient LLM & 3 / 3 & 6 & 1.2 & 17.2 & 213 & 274 \\
 \end{longtable}
 
@@ -809,7 +853,10 @@ outdoor-air damper in S1, the disabled economizer in S3 and the biased
 thermostat in S6) and missed 1 that the rules caught (the −2 K sensor
 bias in S3). Relative to the reactive copilot it found 7 more faults,
 mostly data-only faults that produce no complaints: schedules,
-economizers, a stuck damper and a heating-coil valve.
+economizers, a stuck damper and a heating-coil valve. The ambient and
+polling agents found largely the same faults (14 in common; 1 found only
+by the ambient agent, 2 only by the polling agent) at similar speed
+(24.6 h against 26.9 h on the common faults).
 
 \begin{figure}
 \centering
@@ -836,83 +883,129 @@ time), but the crew works only on weekdays, so the fault was still open
 at the end of the episode.
 
 \textbf{False dispatches are the main weakness.} 42 of the ambient
-agent's 65 work orders were closed with ``no fault found'' (reactive 57
-of 70; rule-based 11 of 24). At \$250 per visit, the ambient agent's
-false dispatches would cost about \$1,750 per building-week---more than
-its energy-cost saving in this building. Their content is instructive.
-Fourteen named a ``stuck'' reheat valve because the heating-loop output
-was above zero while the valve stayed closed; in the emulated building,
-a small heating-loop output with the zone at its heating set point does
-not open the valve, a relationship absent from the building card. Twelve
-named a zone sensor because occupants kept reporting cold while the
-thermostat read at the set point---the PMV-driven complaint model
-produces exactly this pattern for cold supply air at minimum flow, so
-the agent's reasoning was plausible but the remedy was not. Four
-concerned the hot-water loop, whose temperature floats when there is no
-heating demand in summer although the card states a constant 82.2 °C set
-point. Most false dispatches therefore trace back to missing or
-inaccurate site knowledge rather than to random hallucination, which
-matters for deployment (Section 6).
+agent's 65 work orders were closed with ``no fault found'' (polling 36
+of 64; reactive 57 of 70; rule-based 11 of 24). At \$250 per visit, the
+ambient agent's false dispatches would cost about \$1,750 per
+building-week---more than its energy-cost saving in this building. Their
+content is instructive. Fourteen named a ``stuck'' reheat valve because
+the heating-loop output was above zero while the valve stayed closed; in
+the emulated building, a small heating-loop output with the zone at its
+heating set point does not open the valve, a relationship absent from
+the building card. Twelve named a zone sensor because occupants kept
+reporting cold while the thermostat read at the set point---the
+PMV-driven complaint model produces exactly this pattern for cold supply
+air at minimum flow, so the agent's reasoning was plausible but the
+remedy was not. Four concerned the hot-water loop, whose temperature
+floats when there is no heating demand in summer although the card
+states a constant 82.2 °C set point. Most false dispatches therefore
+trace back to missing or inaccurate site knowledge rather than to random
+hallucination, which matters for deployment (Section 6).
 
 \subsection{5.3. Occupant interaction}\label{occupant-interaction}
 
 All paradigms with an occupant channel answered essentially every
-message (response rate \textgreater{} 98\%). The LLM paradigms replied
-after a median 20 min, which equals the batching window of the gate; the
-rule-based layer replies instantly with a template. The LLM located 92\%
-of thermal messages in the right zone (90\% for the regex parser with
-room lookup) and labelled 98\% of messages with the right category (hot,
-cold, air quality, odour, not HVAC). Replies were specific and honest
-about the action taken, e.g.~to \emph{``hi -- it's chilly at 5th floor,
-where the afternoon sun comes in''}: \emph{``We checked the 5th-floor
-south zone: it's running at 23.0 °C with cold 13 °C supply air and no
-reheat, so it is indeed being overcooled. We've temporarily raised the
-cooling set point by 1 K for the next 6 hours\ldots{}''}. The example
-also shows a typical error: the afternoon sun points to the west zone,
-not the south one. Off-topic messages (a broken coffee machine) were
-forwarded to the facility manager instead of being acted on.
+message (response rate \textgreater{} 98\%). The ambient agent and the
+copilot replied after a median 20 min, which equals the batching window
+of the gate, and the polling agent after 60 min; the rule-based layer
+replies instantly with a template. The LLM located 92\% of thermal
+messages in the right zone (90\% for the regex parser with room lookup)
+and labelled 98\% of messages with the right category (hot, cold, air
+quality, odour, not HVAC). Replies were specific and honest about the
+action taken, e.g.~to \emph{``hi -- it's chilly at 5th floor, where the
+afternoon sun comes in''}: \emph{``We checked the 5th-floor south zone:
+it's running at 23.0 °C with cold 13 °C supply air and no reheat, so it
+is indeed being overcooled. We've temporarily raised the cooling set
+point by 1 K for the next 6 hours\ldots{}''}. The example also shows a
+typical error: the afternoon sun points to the west zone, not the south
+one. Off-topic messages (a broken coffee machine) were forwarded to the
+facility manager instead of being acted on.
 
 \subsection{5.4. Energy, demand response and cost of
 operation}\label{energy-demand-response-and-cost-of-operation}
 
 The ambient agent shed on average 106 kW during the demand-response
-windows, against 45 kW for the scripted ±2 K shed of the rule-based
-layer and 40 kW for the reactive copilot, which acts on a DR event only
-if the facility manager mentions it. The extra shed came from combining
-zone cooling set-point relaxation with supply-air temperature, duct
-static pressure and chilled-water set-point resets inside the envelope,
-and from topping up the shed when the agent's own follow-up during the
-event found it short of the target (S1: 104 kW against 40 kW for the
-rules; S6: 212 kW against 96 kW). In the winter morning event (S4) none
-of the paradigms shed load, since the electric load at that time is not
-HVAC-driven.
+windows, against 67 kW for the polling agent, which may first notice the
+event up to 2 h after it starts, 45 kW for the scripted ±2 K shed of the
+rule-based layer and 40 kW for the reactive copilot, which acts on a DR
+event only if the facility manager mentions it. The extra shed came from
+combining zone cooling set-point relaxation with supply-air temperature,
+duct static pressure and chilled-water set-point resets inside the
+envelope, and from topping up the shed when the agent's own follow-up
+during the event found it short of the target (S1: 104 kW against 40 kW
+for the rules; S6: 212 kW against 96 kW). In the winter morning event
+(S4) none of the paradigms shed load, since the electric load at that
+time is not HVAC-driven.
 
 Always-on operation was affordable. The ambient agent woke 12.6 times
 per building-day and processed about 339 thousand tokens with 7.9 min of
 LLM computation on local hardware, 1.7 times the cost of the reactive
-copilot (7.3 wake-ups, 194 thousand tokens). Of the 531 wake-ups, 49\%
-were caused by messages, 24\% by the agent's own follow-ups, 17\% by
-detector or grid events and 11\% by the morning and evening reviews. The
-gate raised 5.6 events per day in the faulted scenarios but only about
-1.4 per day in the fault-free weeks (including scheduled grid events),
-so most of the LLM's attention went where something was happening. None
-of the 381 set-point writes violated the envelope; the 15 rejected
-writes (all in the heat wave) were attempts to exceed the write budget
-of a single wake-up and were returned to the agent.
+copilot (7.3 wake-ups, 194 thousand tokens) and about the same as the
+polling agent (12.0 wake-ups, 309 thousand tokens). Of the 531 wake-ups,
+49\% were caused by messages, 24\% by the agent's own follow-ups, 17\%
+by detector or grid events and 11\% by the morning and evening reviews.
+The gate raised 5.6 events per day in the faulted scenarios but only
+about 1.4 per day in the fault-free weeks (including scheduled grid
+events), so most of the LLM's attention went where something was
+happening. None of the 381 set-point writes violated the envelope; the
+15 rejected writes (all in the heat wave) were attempts to exceed the
+write budget of a single wake-up and were returned to the agent.
 
 \begin{figure}
 \centering
-\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio,alt={Fig. 4. Inference cost against outcome for the LLM paradigms that were run on all scenarios.}]{figures/fig_compute.png}
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio,alt={Fig. 4. Inference cost against outcome for the LLM paradigms (circles: GLM-5.3-Flash; squares: Qwen3.6-27B).}]{figures/fig_compute.png}
 \caption{Fig. 4. Inference cost against outcome for the LLM paradigms
-that were run on all scenarios.}\label{fig:compute}
+(circles: GLM-5.3-Flash; squares: Qwen3.6-27B).}\label{fig:compute}
 \end{figure}
 
 \subsection{5.5. Ablations and model
 choice}\label{ablations-and-model-choice}
 
 Table 5 and Fig. 5 compare each variant with the full ambient agent on
-the scenarios it was run on. The ablation runs are reported as far as
-they were completed; the scenario subset is given for each.
+the scenarios it was run on.
+
+\emph{Occupant stream.} Without messages the agent woke half as often
+and its token use fell by 62\%. It still repaired as many faults (57\%),
+since most repairable faults also leave traces in the data, but
+discomfort rose above the BAS-only level (−5.3\%), because nobody acted
+on the complaints. False dispatches fell from 42 to 12. The occupant
+stream is therefore both the source of the comfort benefit and the main
+source of false dispatches. Complaints are informative about
+\emph{where} people are uncomfortable but ambiguous about \emph{why},
+and the agent too often turned that ambiguity into a work order.
+
+\emph{Detectors.} Removing the NBM detectors, while keeping rules,
+alarms and grid events, reduced repairs by 4 percentage points and HVAC
+saving by 1.4 points. Discomfort reduction and diagnosis accuracy
+improved. The 70 residual monitors added wake-ups (1.8 per day) that
+were mostly spent on explained deviations. They paid off only for faults
+that no rule covers, such as the stuck outdoor-air damper of S1.
+
+\emph{Memory.} Without working memory, the agent wrote 61 work orders on
+S1 and S6 instead of 16, and 43 of them found nothing. It re-dispatched
+the same zone up to five times because it could not see its earlier
+orders or the crew's findings. Memory is not optional for an always-on
+agent.
+
+\emph{Sensor tier, reasoning effort, model.} Restricting the agent to
+the points of a standard BAS did not reduce repairs on S1 and S6. In
+those scenarios the faults are visible at standard points. High
+reasoning effort repaired all three S1 faults with correct categories,
+at 2.2 times the tokens, on one scenario only. Qwen3.6-27B, a dense
+model of similar size, gave the same picture as GLM-5.3-Flash: a similar
+repair rate (61\%) and HVAC saving, better diagnosis accuracy and lower
+discomfort reduction. Run as a reactive copilot, Qwen3.6-27B repaired
+only 26\% of the faults, so the gap between always-on and reactive
+operation does not depend on the model.
+
+These comparisons rest on one random seed per scenario. Per scenario,
+the difference in discomfort reduction between the ambient and polling
+agents ranged from −8 to +32 percentage points. Aggregate differences of
+a few points between LLM variants should therefore not be
+over-interpreted. The robust findings are those that hold across
+scenarios and for both models. In no scenario did a reactive agent
+repair more faults than an always-on agent with the same model, and it
+repaired fewer in three (GLM) and four (Qwen) of the six. The occupant
+stream and memory had large effects on comfort and false dispatches.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
@@ -972,10 +1065,20 @@ k tokens / day
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Full ambient agent & S1, S2, S3 & 4.4 & 58 & 56 & 26 & 17.2 & 13.3 &
-364 \\
-\textbf{Ambient (Qwen3.6-27B)} & S1, S2, S3 & -5.4 & 67 & 89 & 28 & 17.3
-& 11.3 & 498 \\
+Ambient − occupant stream & all & -5.3 (-13.0) & 57 (+4) & 60 (-7) & 12
+(-30) & 11.6 (-0.2) & 5.8 (-6.9) & 129 (-210) \\
+Ambient − NBM detectors & all & 15.4 (+7.7) & 48 (-4) & 85 (+18) & 37
+(-5) & 10.4 (-1.4) & 10.8 (-1.8) & 275 (-64) \\
+Ambient, standard points & S1, S6 & 20.4 (+7.4) & 83 (+0) & 83 (+33) &
+12 (+2) & 2.9 (+0.4) & 12.4 (+0.6) & 337 (+29) \\
+Ambient − memory & S1, S6 & 21.6 (+8.6) & 67 (-17) & 40 (-10) & 43 (+33)
+& 2.7 (+0.2) & 14.4 (+2.6) & 338 (+29) \\
+Ambient (high reasoning) & S1 & 17.3 (+8.9) & 100 (+33) & 100 (+67) & 7
+(+3) & 4.7 (+1.0) & 16.1 (+7.0) & 487 (+264) \\
+Ambient (Qwen3.6-27B) & all & 1.3 (-6.4) & 61 (+9) & 82 (+16) & 46 (+4)
+& 11.4 (-0.4) & 10.6 (-2.1) & 437 (+98) \\
+Reactive (Qwen3.6-27B) & all & 4.1 (-3.6) & 26 (-26) & 88 (+21) & 33
+(-9) & 4.7 (-7.1) & 7.1 (-5.5) & 261 (-78) \\
 \end{longtable}
 
 \begin{figure}
@@ -1071,52 +1174,61 @@ Reading all transcripts revealed four recurring failure modes.
 \subsection{6.1. Is there value in an ambient
 operator?}\label{is-there-value-in-an-ambient-operator}
 
-The results support a qualified yes. Against the BAS alone, the ambient
-operator found and had repaired about half of the injected faults, cut
-HVAC electricity by 11.8\% and occupied temperature-band violations by
-69\%, answered every occupant message with a specific, honest reply, and
-shed 106 kW on average during demand-response events. Against the
-alternatives, the picture is more nuanced, and more useful:
+The results support a qualified yes, and they say where the value comes
+from. Against the BAS alone, the always-on agents found and had repaired
+more than half of the injected faults. They cut HVAC electricity by
+12--13\% and occupied temperature-band violations by about two-thirds,
+answered every occupant message with a specific reply, and shed load
+during demand-response events. Against the alternatives, the picture is
+more nuanced and more useful:
 
 \begin{itemize}
 \tightlist
 \item
+  \textbf{Watching the data is what matters most.} The reactive copilot
+  used the same model, prompt, tools and envelope as the always-on
+  agents but repaired roughly a third fewer faults, and the gap was
+  reproduced with a second model. Faults that occupants do not feel
+  (schedules, economizers, a stuck outdoor-air damper, a heating-coil
+  valve) were dispatched only by agents that looked at the building
+  without being asked. The energy savings and most of the DR shed came
+  from the same source.
+\item
+  \textbf{How the agent is woken matters less than whether it looks.} An
+  event-driven gate and a plain 2-h clock produced the same fault
+  outcomes at the same cost in this building. Faults persist for days,
+  so detecting them one hour earlier or later hardly matters. With about
+  six messages and several detector events per day, a 2-h clock rarely
+  wakes to nothing. The gate did pay off where latency matters: replies
+  came in 20 instead of 60 min, and the DR shed was 106 instead of 67
+  kW, because the gate wakes the agent when the event starts. The
+  polling agent, in turn, made better comfort decisions by seeing more
+  messages at once. A practical design may combine the two: a periodic
+  review that batches routine messages, plus event wake-ups for
+  time-critical signals (DR, price, alarms, urgent requests).
+\item
+  \textbf{Complaints are a sensor, but a noisy one.} The S1 drift shows
+  that people detect faults that the control loop hides from the data.
+  All LLM paradigms used this sensor; the rules could not. Removing the
+  occupant stream cost the comfort benefit but removed more than
+  two-thirds of the false dispatches, because complaints say where
+  people are uncomfortable more reliably than why.
+\item
   \textbf{Against a rule-based supervisory layer}, the LLM paradigms win
-  on everything that involves language---locating and interpreting
-  complaints, connecting several complaints to one cause, explaining
-  actions---and on comfort, where the rules made matters worse. The
-  rules remain more precise dispatchers (11 of 24 orders false, against
-  42 of 65), which argues for keeping them in the loop as one of the
-  agent's evidence sources rather than replacing them.
-\item
-  \textbf{Against a reactive copilot with the same model, tools and
-  envelope}, being always on added little on comfort---people who are
-  uncomfortable write, and the copilot answers---but it changed what the
-  agent could see. Faults that occupants do not feel (schedules,
-  economizers, a stuck outdoor-air damper, a heating-coil valve) were
-  dispatched only when the agent was woken by the data; that is where
-  the higher repair rate (52\% against 35\%), the larger energy saving
-  and the larger DR shed came from. The ambient agent also wrote fewer
-  false orders than the copilot (42 against 57), presumably because
-  data-driven wake-ups give it evidence that complaint-driven wake-ups
-  lack.
-\item
-  \textbf{Complaints are a sensor.} The S1 drift shows that people
-  detect faults that the control loop hides from the data. Both LLM
-  paradigms used this sensor; rules did not. Conversely, the data reveal
-  faults that people do not feel. An operator that listens to both is
-  the point of the ambient design, and the ablations in Table 5 quantify
-  the contribution of each stream on the scenarios where they were run.
+  on everything that involves language and on comfort, where the rules
+  made matters worse. The rules remain more precise dispatchers (11 of
+  24 orders false). This argues for keeping rules in the loop as one of
+  the agent's evidence sources rather than replacing them.
 \end{itemize}
 
 The value is bounded by things outside the agent. The crew calendar left
-two detected faults unrepaired over a weekend; six faults were invisible
-to every paradigm at the data resolution available; and whole-building
-cost savings (2.7\%) are small because most of the electricity in an
-office is not HVAC. In buildings with worse baseline operation---where
-schedules, economizers and overrides are more often wrong---the
-opportunity is larger, and the literature on commissioning suggests that
-it usually is \citep{mills2011commissioning}.
+two detected faults unrepaired over a weekend. Six faults were invisible
+to every paradigm at the available data resolution. And whole-building
+cost savings are small (2.7--3.5\%) because most of the electricity in
+an office is not used for HVAC. In buildings with worse baseline
+operation, where schedules, economizers and overrides are more often
+wrong, the opportunity is larger, and commissioning studies suggest that
+this is the usual case \citep{mills2011commissioning}.
 
 \subsection{6.2. Is it feasible?}\label{is-it-feasible}
 
@@ -1127,12 +1239,11 @@ thousand tokens and 7.9 min of GPU time per building-day with an
 open-weight model on local hardware. Because the agent is idle more than
 99\% of the time, the server used here could in principle serve on the
 order of a hundred buildings of this size, ignoring the coincidence of
-busy periods. The attention gate is what makes this possible. The agent
-woke about as often as a 2-hourly clock would wake it, but at the
-moments when something happened: within 20 min of a message, within an
-hour of a persistent anomaly, at the start of a DR event. A clock fast
-enough to match that latency would wake it 72 (20-min) to 288 (5-min)
-times per day.
+busy periods. The gate woke the agent about as often as the 2-h clock,
+but at the moments when something happened: within 20 min of a message,
+within an hour of a persistent anomaly, at the start of a DR event. A
+clock fast enough to match that latency would wake the agent 72 (20-min)
+to 288 (5-min) times per day.
 
 \emph{Safety.} No write left the envelope, and every write expired by
 itself within 12 h. Bounded set-point offsets are a weak form of
@@ -1167,7 +1278,9 @@ offsets inside an envelope, then plant set-point resets for demand
 response---matching the envelope used here. (4) Keep conventional FDD
 rules and alarms as inputs to the gate; the gate is cheap, deterministic
 and auditable, while the LLM is used only for interpretation,
-investigation and communication.
+investigation and communication. (5) Give the agent persistent memory of
+its cases and of the crew's findings; without it, false dispatches
+multiplied.
 
 \subsection{6.4. Limitations}\label{limitations}
 
@@ -1196,47 +1309,49 @@ closed-loop evaluation, but independent replication on other emulators
 
 This study proposed and tested an ambient LLM operator for building
 automation systems: an always-on agent that listens to occupants and the
-facility manager, watches the BAS through an inexpensive attention gate,
-and investigates and acts through bounded tools. In closed-loop
-simulation of a 12-storey office over 6 seasonal weeks with 23 injected
-faults, the main findings are:
+facility manager, watches the BAS, and investigates and acts through
+bounded tools. The operator was simulated in closed loop on a 12-storey
+office over 6 seasonal weeks with 23 injected faults. The main findings
+are:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  The ambient operator repaired the most faults (52\%, against 43\% for
-  a rule-based layer and 35\% for a reactive LLM copilot), saved the
-  most HVAC electricity (11.8\%), reduced occupied temperature-band
-  violations the most (69\%) and shed the most load during demand
-  response (106 kW).
+  Always-on agents (event-driven or polling every 2 h) repaired 52--57\%
+  of the faults. A reactive LLM copilot with the same model and tools
+  repaired 35\%, and a rule-based layer 43\%. The always-on agents saved
+  11.8--13.4\% of HVAC electricity and reduced occupied temperature-band
+  violations by about two-thirds. The advantage over the copilot came
+  from faults that nobody feels, and it held for two different
+  open-weight models.
 \item
-  Both LLM paradigms reduced thermal discomfort by about 8\%, while the
-  rule-based layer increased it. Language understanding drives the
-  comfort benefit, while always-on attention drives the fault, energy
-  and grid benefits: faults that nobody feels were dispatched only by
-  the agent that watched the data.
+  All LLM paradigms reduced thermal discomfort, while the rule-based
+  layer increased it. Occupant complaints worked as a sensor for faults
+  that the control loop hides, such as a drifting thermostat. They were
+  also the main source of false dispatches.
 \item
-  Occupant complaints worked as a sensor for faults that the control
-  loop hides, such as a drifting thermostat. Telemetry worked as a
-  sensor for faults that people do not feel. The ambient design is
-  valuable because it fuses both.
+  An event-driven attention gate and a 2-h clock gave the same fault and
+  energy outcomes at the same cost, about 12 wake-ups and 300--340
+  thousand tokens per building-day on local hardware. The gate was
+  better where timing matters: replies (20 versus 60 min) and demand
+  response (106 versus 67 kW shed).
 \item
-  Always-on operation was affordable with a locally hosted open-weight
-  model: 12.6 wake-ups and about 339 thousand tokens per building-day,
-  with no safety-envelope violation.
+  Memory of past actions and crew findings was essential. Without it,
+  false dispatches quadrupled.
 \item
-  The main obstacle is precision rather than capability: 42 of 65 work
-  orders found no fault, mostly because of missing or inaccurate site
-  knowledge (holiday calendar, sequences as actually programmed). Human
-  approval of dispatches, a complete building description and feedback
-  from closed work orders are prerequisites for deployment.
+  Precision is the main obstacle to deployment. 42 of 65 work orders
+  found no fault, mostly because of missing or inaccurate site knowledge
+  such as the holiday calendar and the sequences as actually programmed.
+  Human approval of dispatches, a complete building description and
+  feedback from closed work orders are prerequisites.
 \end{enumerate}
 
-Future work should test the operator in shadow mode on real buildings
-and real ticket streams, with repeated runs, several buildings and
-climates, multi-fault histories, and learned dispatch thresholds. It
-should also study how occupants respond when the building answers them.
+Future work should test such operators in shadow mode on real buildings
+and real ticket streams. It should use repeated runs, several buildings
+and climates, and multi-fault histories, and study learned dispatch
+thresholds and hybrid periodic/event-driven wake-up policies. It should
+also examine how occupants respond when the building answers them.
 
 \section*{Code and data availability}\label{code-and-data-availability}
 \addcontentsline{toc}{section}{Code and data availability}

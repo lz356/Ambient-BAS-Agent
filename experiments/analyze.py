@@ -31,7 +31,7 @@ COL = {"ambient": "#2a78d6", "reactive": "#eb6834", "polling": "#1baf7a", "rule_
 
 
 ABL_ORDER = ["ambient_no_occupant", "ambient_no_nbm", "ambient_standard_tier", "ambient_no_memory", "ambient_high_reasoning",
-             "ambient_qwen", "polling"]
+             "ambient_qwen", "reactive_qwen"]
 
 
 def load():
@@ -208,8 +208,8 @@ def fig_kpis(agg):
     import matplotlib.pyplot as plt
     full = agg["n_scen"].max()
     A = agg.set_index("config").reindex([c for c in MAIN if c in set(agg[agg.n_scen == full].config)])
-    panels = [("hvac_save_pct", "HVAC electricity saving vs. BAS only (%)"), ("band_red_pct", "Temperature-band violation reduction (%)"),
-              ("discomfort_red_pct", "Thermal discomfort reduction (%)"), ("complaint_red_pct", "Complaint reduction (%)"),
+    panels = [("hvac_save_pct", "HVAC electricity saving (%)"), ("band_red_pct", "Band-violation reduction (%)"),
+              ("discomfort_red_pct", "Discomfort reduction (%)"), ("complaint_red_pct", "Complaint reduction (%)"),
               ("repair_rate", "Injected faults repaired (%)"), ("false_wo", "False dispatches (no fault found)")]
     fig, axs = plt.subplots(2, 3, figsize=(7.2, 4.4))
     for ax, (col, title) in zip(axs.flat, panels):
@@ -312,15 +312,15 @@ def fig_ablation(ab):
         return
     rows = []
     for c in ABL_ORDER:
-        sub = ab[ab.config.isin(["ambient", c])]
-        if c not in set(sub.config):
+        if c not in set(ab.config):
             continue
-        a, b = sub[sub.config == "ambient"].iloc[0], sub[sub.config == c].iloc[0]
+        b = ab[ab.config == c].iloc[0]
+        a = ab[(ab.config == "ambient") & (ab.subset == b["subset"])].iloc[0]
         rows.append((c, b["subset"], {k: b[k] - a[k] for k in ["discomfort_red_pct", "repair_rate", "hvac_save_pct", "false_wo", "ktok_per_day"]}))
     if not rows:
         return
-    panels = [("discomfort_red_pct", "Discomfort reduction (pp)"), ("repair_rate", "Faults repaired (pp)"),
-              ("hvac_save_pct", "HVAC elec. saving (pp)"), ("false_wo", "False dispatches (count)")]
+    panels = [("discomfort_red_pct", "Discomfort red. (pp)"), ("repair_rate", "Repaired (pp)"),
+              ("hvac_save_pct", "HVAC saving (pp)"), ("false_wo", "False dispatches")]
     fig, axs = plt.subplots(1, 4, figsize=(7.2, 0.5 + 0.34 * len(rows) + 0.6), sharey=True)
     for ax, (col, title) in zip(axs, panels):
         v = np.array([r[2][col] for r in rows], dtype=float)
@@ -338,8 +338,8 @@ def fig_ablation(ab):
     axs[0].set_yticks(range(len(rows)))
     short = {"ambient_no_occupant": "No occupant stream", "ambient_no_nbm": "No NBM detectors", "ambient_standard_tier": "Standard points only",
              "ambient_no_memory": "No memory", "ambient_high_reasoning": "High reasoning effort", "ambient_qwen": "Qwen3.6-27B model",
-             "polling": "2-h polling instead of gate"}
-    axs[0].set_yticklabels([f"{short.get(c, c)} ({sub.replace(',', ', ')})" for c, sub, _ in rows], fontsize=6.6)
+             "reactive_qwen": "Reactive, Qwen3.6-27B"}
+    axs[0].set_yticklabels([f"{short.get(c, c)} ({'all' if sub.count(',') == 5 else sub.replace(',', ', ')})" for c, sub, _ in rows], fontsize=6.6)
     axs[0].invert_yaxis()
     fig.tight_layout()
     save(fig, "fig_ablation")
@@ -375,19 +375,24 @@ def overall_table(agg):
 
 
 def ablation_table(ab):
+    """One row per variant: value on its scenarios and, in brackets, the change against the full ambient agent on the same scenarios."""
     if ab is None or ab.empty:
         return
+    cols = [("discomfort_red_pct", 1), ("repair_rate", 0), ("diag_acc", 0), ("false_wo", 0), ("hvac_save_pct", 1),
+            ("inv_per_day", 1), ("ktok_per_day", 0)]
     lines = ["| Variant | Scenarios | Discomfort red. (%) | Faults repaired (%) | Diagnosis acc. (%) | False dispatches | HVAC elec. saving (%) | Wake-ups / day | k tokens / day |",
              "|---|---|---|---|---|---|---|---|---|"]
     for c in ABL_ORDER:
-        sub = ab[ab.config.isin(["ambient", c])]
-        if c not in set(sub.config):
+        if c not in set(ab.config):
             continue
-        for cfg in ["ambient", c]:
-            r = sub[sub.config == cfg].iloc[0]
-            name = "Full ambient agent" if cfg == "ambient" else "**" + LABEL[cfg] + "**"
-            lines.append(f"| {name} | {r['subset'].replace(',', ', ')} | {r.discomfort_red_pct:.1f} | {r.repair_rate:.0f} | "
-                         f"{fmt(r.diag_acc, 0)} | {int(r.false_wo)} | {r.hvac_save_pct:.1f} | {r.inv_per_day:.1f} | {r.ktok_per_day:.0f} |")
+        b = ab[ab.config == c].iloc[0]
+        a = ab[(ab.config == "ambient") & (ab.subset == b["subset"])].iloc[0]
+        cells = []
+        for col, nd in cols:
+            v, d = b[col], b[col] - a[col]
+            cells.append("--" if not np.isfinite(v) else f"{v:.{nd}f} ({d:+.{nd}f})")
+        sub = b["subset"].replace(",", ", ") if b["n_scen"] < 6 else "all"
+        lines.append(f"| {LABEL[c]} | {sub} | " + " | ".join(cells) + " |")
     (ROOT / "paper/table_ablation.md").write_text("\n".join(lines) + "\n")
 
 

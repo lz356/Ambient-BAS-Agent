@@ -65,9 +65,26 @@ Configurations (`experiments/run.py`): `no_ai`, `rule_based`, `reactive`, `polli
 
 ## Results
 
-See `results/summary.csv` and the manuscript in `paper/`. Every run stores its full agent transcript
-(`transcript.jsonl`), actions, work orders, messages with the agent's interpretation, detector events and injected
-faults, so each decision can be audited.
+Six one-week scenarios with 23 injected faults (42 building-days), with local open-weight models (GLM-5.3-Flash and Qwen3.6-27B):
+
+| | BAS only | Rule-based | Reactive LLM | Polling LLM (2 h) | Ambient LLM (event gate) |
+|---|---|---|---|---|---|
+| Faults repaired | 0% | 43% | 35% | 57% | 52% |
+| HVAC electricity saving | – | 5.8% | 7.1% | 13.4% | 11.8% |
+| Temperature-band violation reduction | – | 55% | 56% | 67% | 69% |
+| Thermal discomfort reduction | – | −3.8% | 7.5% | 15.7% | 7.7% |
+| Work orders / no fault found | – | 24 / 11 | 70 / 57 | 64 / 36 | 65 / 42 |
+| Median reply to occupants | – | instant (template) | 20 min | 60 min | 20 min |
+| Mean DR shed | – | 45 kW | 40 kW | 67 kW | 106 kW |
+| Wake-ups / k tokens per day | – | – | 7.3 / 194 | 12.0 / 309 | 12.6 / 339 |
+
+Main findings:
+- Agents that watch the data repair far more faults than a reactive copilot. This holds for both models.
+- Occupant messages drive the comfort gains but also most of the false dispatches.
+- An event-driven gate matches a 2-hourly clock on outcomes but responds faster.
+- Without memory, false dispatches quadruple.
+
+Full tables: `results/summary.csv`, `results/summary_by_scenario.csv`, `results/ablation_pairs.csv`. The manuscript is in `paper/`. Every run stores its full agent transcript (`transcript.jsonl`), actions, work orders, messages with the agent's interpretation, detector events and injected faults, so each decision can be audited.
 
 ## Citation
 
