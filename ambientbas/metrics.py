@@ -8,7 +8,7 @@ from collections import deque
 import numpy as np
 
 from .building import zone_ids
-from .technician import REPAIRABLE, TYPE2CAT, inj_equipment
+from .technician import NOT_FAULT_SOURCES, REPAIRABLE, TYPE2CAT, inj_equipment
 
 BAND = (20.5, 24.5)          # fixed comfort band used for evaluation (independent of any set-point changes)
 
@@ -33,8 +33,9 @@ class Collector:
         self.hourly: list[dict] = []
         self._acc = None
 
-    def step(self, t: dt.datetime, truth: dict, dts: float = 300.0):
+    def step(self, t: dt.datetime, truth: dict, dts: float = 300.0, cmd: dict | None = None):
         h = dts / 3600.0
+        cmd = cmd or {}
         e = truth.get("MTR/BLDG-ELEC-KW", math.nan)
         if _ok(e):
             self.p15.append(e)
@@ -46,14 +47,18 @@ class Collector:
                 if a <= t < b:
                     self.dr_kwh += e * h
                     self.dr_h += h
+        zh = {}
         for z in zone_ids():
             n = truth.get(f"{z}/OCC-COUNT", 0.0) or 0.0
+            q = (truth.get(f"{z}/SYS-CLG-KW", 0.0) or 0.0) + (truth.get(f"{z}/SYS-HTG-KW", 0.0) or 0.0)
+            zh[z] = [0.0, cmd.get(f"{z}/CLG-SP", math.nan), cmd.get(f"{z}/HTG-SP", math.nan), q if _ok(float(q)) else 0.0, n]
             if not (n > 0.5):
                 continue
             pmv, ppd, T = truth.get(f"{z}/PMV"), truth.get(f"{z}/PPD"), truth.get(f"{z}/ZN-T")
             if _ok(pmv) and abs(pmv) > 0.5:
                 self.disc_ph += n * h
                 self.zone_disc[z] += n * h
+                zh[z][0] = n * h
             if _ok(ppd):
                 self.ppd_w += ppd * n * h
                 self.occ_h += n * h
@@ -63,10 +68,21 @@ class Collector:
         if self._acc is None or self._acc["t"] != hk:
             if self._acc is not None:
                 self.hourly.append(self._acc)
-            self._acc = {"t": hk, "elec_kw": 0.0, "n": 0, "disc_ph": 0.0}
+            self._acc = {"t": hk, "elec_kw": 0.0, "n": 0, "disc_ph": 0.0, "hvac_kw": 0.0, "gas_kw": 0.0,
+                         "zones": {z: [0.0, 0.0, 0.0, 0.0, 0.0] for z in zone_ids()}}
         if _ok(e):
             self._acc["elec_kw"] += e
             self._acc["n"] += 1
+            hv, gs = truth.get("MTR/HVAC-ELEC-KW", math.nan), truth.get("MTR/BLDG-GAS-KW", math.nan)
+            self._acc["hvac_kw"] += hv if _ok(hv) else 0.0
+            self._acc["gas_kw"] += gs if _ok(gs) else 0.0
+            for z, row in zh.items():         # [discomfort person-h, sum CLG-SP, sum HTG-SP, sum zone kW, sum people] per hour
+                a = self._acc["zones"][z]
+                a[0] += row[0]
+                a[1] += row[1] if row[1] == row[1] else 0.0
+                a[2] += row[2] if row[2] == row[2] else 0.0
+                a[3] += row[3]
+                a[4] += row[4]
         self._acc["disc_ph"] = self.disc_ph
 
     def summary(self) -> dict:
@@ -80,7 +96,7 @@ def fault_metrics(injections: list[dict], orders: list[dict], end: dt.datetime) 
     """Per repairable injection: detected (work order on owning equipment while active), delay, category, repair time."""
     rows = []
     for inj in injections:
-        if inj["type"] not in REPAIRABLE or inj.get("source") == "random_dummy":
+        if inj["type"] not in REPAIRABLE or inj.get("source") in NOT_FAULT_SOURCES:
             continue
         start = dt.datetime.fromisoformat(inj["start"])
         if start >= end:

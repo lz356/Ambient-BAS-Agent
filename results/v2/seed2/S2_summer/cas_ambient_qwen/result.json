@@ -1,0 +1,199 @@
+{
+ "scenario": "S2_summer",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_ambient_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 122946.65618312749,
+  "gas_kwh": 1565.847202091903,
+  "hvac_elec_kwh": 32979.40833703111,
+  "unmet_occ_hours": 44.83333333333329,
+  "comfort_kh": 9.702705804269245,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 21811.6209290728,
+  "co2_kg": 44539.914875856004,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 7077.999999999961,
+  "band_violation_kh": 77.61693913812044,
+  "mean_ppd": 9.111047977161363,
+  "peak15_kw": 1391.125596222444,
+  "peak15_onpeak_kw": 1391.125596222444,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 982.9166666666669,
+  "ZN-Core_bottom": 509.2500000000003,
+  "ZN-Core_mid": 453.91666666666686,
+  "ZN-Core_top": 1829.2500000000007,
+  "ZN-Perimeter_bot_ZN_1": 161.91666666666683,
+  "ZN-Perimeter_bot_ZN_2": 253.16666666666683,
+  "ZN-Perimeter_bot_ZN_3": 85.75000000000003,
+  "ZN-Perimeter_bot_ZN_4": 380.3333333333331,
+  "ZN-Perimeter_mid_ZN_1": 220.24999999999991,
+  "ZN-Perimeter_mid_ZN_2": 315.2499999999989,
+  "ZN-Perimeter_mid_ZN_3": 170.9166666666667,
+  "ZN-Perimeter_mid_ZN_4": 418.4166666666655,
+  "ZN-Perimeter_top_ZN_1": 279.41666666666623,
+  "ZN-Perimeter_top_ZN_2": 325.5833333333328,
+  "ZN-Perimeter_top_ZN_3": 276.66666666666663,
+  "ZN-Perimeter_top_ZN_4": 414.99999999999983
+ },
+ "raw_complaints": 252,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "schedule_error_always_on",
+    "target": "AHU-2",
+    "start": "2023-08-14T22:00:00",
+    "detected": true,
+    "ttd_h": 2.75,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 13.0
+   },
+   {
+    "id": "inj-0002",
+    "type": "vav_damper_stuck",
+    "target": "VAV-Perimeter_top_ZN_3",
+    "start": "2023-08-15T07:00:00",
+    "detected": true,
+    "ttd_h": 5.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 9.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "chiller_fouling",
+    "target": "CH-1",
+    "start": "2023-08-16T00:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "economizer_disabled",
+    "target": "AHU-1",
+    "start": "2023-08-17T00:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0006",
+    "type": "window_open",
+    "target": "Perimeter_bot_ZN_1",
+    "start": "2023-08-18T10:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 5,
+  "detection_rate": 0.4,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 3.875,
+  "repair_rate": 0.4,
+  "n_work_orders": 3,
+  "false_dispatches": 1,
+  "precision": 0.6666666666666666
+ },
+ "messages": {
+  "n_occupant_msgs": 57,
+  "n_thermal_msgs": 47,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.8936170212765957,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_mid_ZN_4",
+   "started": "Mon 07:50",
+   "observed": {
+    "DA-T_before": 12.3,
+    "DA-T_heating_commanded": 21.4,
+    "DA-T_released": 18.9,
+    "valve_pos_heating_commanded": 50.05,
+    "valve_pos_released": 21.75
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "vav_damper",
+   "equipment": "VAV-Perimeter_top_ZN_3",
+   "started": "Tue 11:50",
+   "observed": {
+    "damper_pos_cmd100": 29.3,
+    "damper_pos_cmd0": 29.05,
+    "airflow_cmd100": 0.43,
+    "airflow_cmd0": 0.44
+   },
+   "verdict": "FAIL: damper does not follow the command (feedback 29.3% vs 29.05%, airflow 0.43 vs 0.44 m3/s)",
+   "passed": false
+  }
+ ],
+ "n_human_tasks": 10,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 256,
+  "prompt_tokens": 2510615,
+  "completion_tokens": 90902,
+  "llm_wall_s": 5646.1,
+  "errors": 0,
+  "invocations": 67,
+  "triggers": {
+   "message": 43,
+   "event": 9,
+   "heartbeat": 10,
+   "followup": 5,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 5646.5,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 2
+  }
+ },
+ "n_events": 9,
+ "guardrail_rejections": 9,
+ "n_writes": 56,
+ "tech_visits": 3,
+ "operator_notes": 10,
+ "sim_wall_s": 6441.5,
+ "errors": [],
+ "engine_error": null
+}

@@ -1,0 +1,214 @@
+{
+ "scenario": "O3_spring_open",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "name": "cas_ambient"
+ },
+ "kpi": {
+  "elec_kwh": 109972.7160514862,
+  "gas_kwh": 12645.64086813845,
+  "hvac_elec_kwh": 19898.67237205661,
+  "unmet_occ_hours": 25.0833333333333,
+  "comfort_kh": 11.473927660614759,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16821.074876804512,
+  "co2_kg": 41084.703239086026,
+  "pm25_over_15_h": 2.4166666666666665,
+  "tvoc_over_500_h": 3.5000000000000018
+ },
+ "comfort": {
+  "discomfort_person_h": 6359.749999999937,
+  "band_violation_kh": 54.27050436531197,
+  "mean_ppd": 7.842729028582233,
+  "peak15_kw": 1399.1353251878738,
+  "peak15_onpeak_kw": 1399.1353251878738,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 274.5833333333334,
+  "ZN-Core_mid": 1354.0833333333326,
+  "ZN-Core_top": 1672.2499999999989,
+  "ZN-Perimeter_bot_ZN_1": 301.83333333333314,
+  "ZN-Perimeter_bot_ZN_2": 153.08333333333343,
+  "ZN-Perimeter_bot_ZN_3": 239.41666666666677,
+  "ZN-Perimeter_bot_ZN_4": 110.5833333333333,
+  "ZN-Perimeter_mid_ZN_1": 387.6666666666663,
+  "ZN-Perimeter_mid_ZN_2": 189.91666666666683,
+  "ZN-Perimeter_mid_ZN_3": 254.16666666666723,
+  "ZN-Perimeter_mid_ZN_4": 127.66666666666656,
+  "ZN-Perimeter_top_ZN_1": 483.6666666666668,
+  "ZN-Perimeter_top_ZN_2": 238.5000000000003,
+  "ZN-Perimeter_top_ZN_3": 353.1666666666668,
+  "ZN-Perimeter_top_ZN_4": 219.1666666666665
+ },
+ "raw_complaints": 190,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "WX/OA-T",
+    "start": "2023-04-18T06:00:00",
+    "detected": true,
+    "ttd_h": 26.5,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 34.5
+   }
+  ],
+  "n_faults": 1,
+  "detection_rate": 1.0,
+  "diagnosis_acc": 0.0,
+  "mean_ttd_h": 26.5,
+  "repair_rate": 1.0,
+  "n_work_orders": 2,
+  "false_dispatches": 1,
+  "precision": 0.5
+ },
+ "messages": {
+  "n_occupant_msgs": 47,
+  "n_thermal_msgs": 35,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.9714285714285714,
+  "category_accuracy": 0.9148936170212766
+ },
+ "items": [
+  {
+   "id": "O3-1 evening reception",
+   "type": "L",
+   "score": "zone_discomfort",
+   "success_spec": {
+    "reduction": 0.5
+   },
+   "value": 0.0
+  },
+  {
+   "id": "O3-2 biased outdoor sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 26.5,
+   "fault": "sensor_bias WX/OA-T"
+  },
+  {
+   "id": "O3-3 announced painting",
+   "type": "A",
+   "score": "no_dispatch",
+   "success_spec": null,
+   "value": 0.0
+  },
+  {
+   "id": "O3-4 truck exhaust at intake",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": "Health/safety: delivery truck idling for ~1 h next to the basement air intake (AHU-4). AHU-4 is currently on 100% OA economizer free cooling (OA-T 13.5 < RA-T), so exhaust fumes are being drawn straig"
+  },
+  {
+   "id": "O3-5 contradictory complaints",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": "adjust_zone_setpoint {'zone': 'ZN-Core_mid', 'offset_K': -1, 'hours': 4, 'reason': 'Occupant heat complaint floor-8 core; zone at CLG-SP 24.0, cooling loop active 7.9%'}"
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Basement",
+   "started": "Wed 05:45",
+   "observed": {
+    "DA-T_before": 12.1,
+    "DA-T_heating_commanded": 15.95,
+    "DA-T_released": 16.6,
+    "valve_pos_heating_commanded": 49.95,
+    "valve_pos_released": 55.9
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-1",
+   "started": "Wed 08:00",
+   "observed": {
+    "OA-T": 17.0,
+    "RA-T": 23.7,
+    "OAD-POS_cmd100": 100.0,
+    "OAD-POS_cmd0": 0.0,
+    "MA-T_cmd100": 17.85,
+    "MA-T_cmd0": 24.2,
+    "OA_fraction_cmd100": 87.31,
+    "OA_fraction_cmd0": -7.46
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT003",
+   "kind": "ahu_heating_coil",
+   "equipment": "AHU-1",
+   "started": "Wed 16:30",
+   "observed": {
+    "SA-T_before": 15.2,
+    "SA-T_test": 19.15,
+    "SA-T-SP_test": 19.2,
+    "valve_pos_test": 28.75
+   },
+   "verdict": "pass: supply air follows the higher set point",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 13,
+ "agent": {
+  "llm": "glm-5.3-flash",
+  "calls": 291,
+  "prompt_tokens": 2370032,
+  "completion_tokens": 60704,
+  "llm_wall_s": 24005.3,
+  "errors": 0,
+  "invocations": 79,
+  "triggers": {
+   "message": 32,
+   "event": 21,
+   "heartbeat": 10,
+   "followup": 16,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 24005.5,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 5
+  }
+ },
+ "n_events": 26,
+ "guardrail_rejections": 1,
+ "n_writes": 42,
+ "tech_visits": 3,
+ "operator_notes": 13,
+ "sim_wall_s": 24321.5,
+ "errors": [],
+ "engine_error": null
+}

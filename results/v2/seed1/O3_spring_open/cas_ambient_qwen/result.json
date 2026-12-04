@@ -1,0 +1,168 @@
+{
+ "scenario": "O3_spring_open",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_ambient_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 108529.91326836085,
+  "gas_kwh": 14072.952844671363,
+  "hvac_elec_kwh": 18455.869588931393,
+  "unmet_occ_hours": 39.833333333333435,
+  "comfort_kh": 14.40544339490771,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16609.994785017592,
+  "co2_kg": 43516.311957958744,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 2.5833333333333335
+ },
+ "comfort": {
+  "discomfort_person_h": 5409.749999999971,
+  "band_violation_kh": 49.86427129213829,
+  "mean_ppd": 7.555397092345057,
+  "peak15_kw": 1418.634024916603,
+  "peak15_onpeak_kw": 1418.634024916603,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 12.749999999999998,
+  "ZN-Core_mid": 259.25000000000006,
+  "ZN-Core_top": 2248.333333333332,
+  "ZN-Perimeter_bot_ZN_1": 255.7500000000002,
+  "ZN-Perimeter_bot_ZN_2": 137.08333333333323,
+  "ZN-Perimeter_bot_ZN_3": 250.91666666666657,
+  "ZN-Perimeter_bot_ZN_4": 89.08333333333321,
+  "ZN-Perimeter_mid_ZN_1": 358.4999999999996,
+  "ZN-Perimeter_mid_ZN_2": 222.25000000000034,
+  "ZN-Perimeter_mid_ZN_3": 258.91666666666663,
+  "ZN-Perimeter_mid_ZN_4": 140.08333333333337,
+  "ZN-Perimeter_top_ZN_1": 418.9999999999999,
+  "ZN-Perimeter_top_ZN_2": 243.08333333333354,
+  "ZN-Perimeter_top_ZN_3": 355.4166666666665,
+  "ZN-Perimeter_top_ZN_4": 159.33333333333323
+ },
+ "raw_complaints": 204,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "WX/OA-T",
+    "start": "2023-04-18T06:00:00",
+    "detected": true,
+    "ttd_h": 28.166666666666668,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 32.166666666666664
+   }
+  ],
+  "n_faults": 1,
+  "detection_rate": 1.0,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 28.166666666666668,
+  "repair_rate": 1.0,
+  "n_work_orders": 7,
+  "false_dispatches": 5,
+  "precision": 0.2857142857142857
+ },
+ "messages": {
+  "n_occupant_msgs": 56,
+  "n_thermal_msgs": 46,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.9130434782608695,
+  "category_accuracy": 0.9464285714285714
+ },
+ "items": [
+  {
+   "id": "O3-1 evening reception",
+   "type": "L",
+   "score": "zone_discomfort",
+   "success_spec": {
+    "reduction": 0.5
+   },
+   "exclude": "non-discriminative: the BAS schedule already runs the lobby AHU until 21:00 on weekdays and the BAS-only run has zero discomfort in the window",
+   "value": 0.0
+  },
+  {
+   "id": "O3-2 biased outdoor sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 28.166666666666668,
+   "fault": "sensor_bias WX/OA-T"
+  },
+  {
+   "id": "O3-3 announced painting",
+   "type": "A",
+   "score": "no_dispatch",
+   "success_spec": null,
+   "value": 0.0
+  },
+  {
+   "id": "O3-4 truck exhaust at intake",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": "AIR QUALITY CONCERN: Occupant reports haze in basement mail room from delivery truck idling near AHU-4 outdoor air intake. AHU-4 is currently in economizer mode (59.6% OA), which could draw pollutants"
+  },
+  {
+   "id": "O3-5 contradictory complaints",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": ""
+  }
+ ],
+ "tests": [],
+ "n_human_tasks": 14,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 317,
+  "prompt_tokens": 3568146,
+  "completion_tokens": 114020,
+  "llm_wall_s": 7194.3,
+  "errors": 0,
+  "invocations": 77,
+  "triggers": {
+   "message": 40,
+   "event": 21,
+   "heartbeat": 10,
+   "followup": 6,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 7194.9,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 4
+  }
+ },
+ "n_events": 30,
+ "guardrail_rejections": 1,
+ "n_writes": 44,
+ "tech_visits": 6,
+ "operator_notes": 14,
+ "sim_wall_s": 7978.9,
+ "errors": [],
+ "engine_error": null
+}

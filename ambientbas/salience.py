@@ -53,8 +53,10 @@ def occupied_sched(t: dt.datetime) -> bool:
 
 
 def bas_occupied(cmd: dict) -> bool:
-    """The BAS's own occupancy mode (majority of AHUs) - knows holidays from the building calendar."""
-    return sum(1 for a in AHUS if (cmd.get(f"{a}/OCC-MODE", 0.0) or 0.0) > 0.5) >= 2
+    """The BAS's own occupancy mode (majority of AHUs) - knows holidays from the building calendar.
+
+    AHU mode is 2 occupied, 1 night-cycle, 0 off; night cycling (common under G36 in hot weather) is not occupancy."""
+    return sum(1 for a in AHUS if (cmd.get(f"{a}/OCC-MODE", 0.0) or 0.0) > 1.5) >= 2
 
 
 class DayType:
@@ -276,7 +278,7 @@ class SalienceGate:
             for a in AHUS:
                 if self._suppressed(t, a):
                     continue
-                occ = (cmd.get(f"{a}/OCC-MODE", 0.0) or 0.0) > 0.5
+                occ = (cmd.get(f"{a}/OCC-MODE", 0.0) or 0.0) > 1.5
                 sat, sp, mat, rat, oaf, spd = g(f"{a}/SA-T"), cmd.get(f"{a}/SA-T-SP", math.nan), g(f"{a}/MA-T"), g(f"{a}/RA-T"), g(f"{a}/OA-FRAC-CALC"), g(f"{a}/SF-SPD")
                 oat = g("WX/OA-T")
                 on = spd == spd and spd > 0.05

@@ -1,0 +1,246 @@
+{
+ "scenario": "S4_winter",
+ "config": {
+  "agent": "llm",
+  "mode": "reactive",
+  "cas": "copilot",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "name": "cas_copilot"
+ },
+ "kpi": {
+  "elec_kwh": 85375.38817696623,
+  "gas_kwh": 64109.55889811721,
+  "hvac_elec_kwh": 2738.676432157717,
+  "unmet_occ_hours": 28.249999999999932,
+  "comfort_kh": 35.02293103306971,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 14604.81640711656,
+  "co2_kg": 45731.589460591655,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 1.8333333333333326
+ },
+ "comfort": {
+  "discomfort_person_h": 3623.416666666715,
+  "band_violation_kh": 99.01827210905434,
+  "mean_ppd": 6.960189081699817,
+  "peak15_kw": 1074.7511392194674,
+  "peak15_onpeak_kw": 1074.7511392194674,
+  "dr_avg_kw": 827.5355899452812
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 73.41666666666667,
+  "ZN-Core_bottom": 37.416666666666664,
+  "ZN-Core_mid": 5.0,
+  "ZN-Core_top": 309.99999999999994,
+  "ZN-Perimeter_bot_ZN_1": 120.8333333333332,
+  "ZN-Perimeter_bot_ZN_2": 198.4166666666667,
+  "ZN-Perimeter_bot_ZN_3": 278.8333333333331,
+  "ZN-Perimeter_bot_ZN_4": 218.16666666666697,
+  "ZN-Perimeter_mid_ZN_1": 145.0833333333333,
+  "ZN-Perimeter_mid_ZN_2": 74.08333333333329,
+  "ZN-Perimeter_mid_ZN_3": 334.41666666666686,
+  "ZN-Perimeter_mid_ZN_4": 295.4166666666669,
+  "ZN-Perimeter_top_ZN_1": 470.4166666666666,
+  "ZN-Perimeter_top_ZN_2": 248.25000000000026,
+  "ZN-Perimeter_top_ZN_3": 541.4166666666665,
+  "ZN-Perimeter_top_ZN_4": 272.25000000000017
+ },
+ "raw_complaints": 164,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "reheat_valve_stuck_closed",
+    "target": "VAV-Perimeter_bot_ZN_4",
+    "start": "2023-01-16T06:00:00",
+    "detected": true,
+    "ttd_h": 32.5,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 50.5
+   },
+   {
+    "id": "inj-0002",
+    "type": "heating_coil_valve_stuck_closed",
+    "target": "AHU-4",
+    "start": "2023-01-17T05:00:00",
+    "detected": true,
+    "ttd_h": 4.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 8.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "boiler_fouling",
+    "target": "BLR-1",
+    "start": "2023-01-18T00:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "setpoint_override",
+    "target": "ZN-Core_top",
+    "start": "2023-01-19T08:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 4,
+  "detection_rate": 0.5,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 18.25,
+  "repair_rate": 0.5,
+  "n_work_orders": 6,
+  "false_dispatches": 2,
+  "precision": 0.6666666666666666
+ },
+ "messages": {
+  "n_occupant_msgs": 34,
+  "n_thermal_msgs": 26,
+  "response_rate": 0.9411764705882353,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.8846153846153846,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "ahu_heating_coil",
+   "equipment": "AHU-4",
+   "started": "Tue 08:55",
+   "observed": {
+    "SA-T_before": 12.5,
+    "SA-T_test": 12.8,
+    "SA-T-SP_test": 16.5,
+    "valve_pos_test": 0.45
+   },
+   "verdict": "FAIL: supply air does not heat when commanded (heating valve, coil or hot-water supply)",
+   "passed": false
+  },
+  {
+   "test": "FT002",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_bot_ZN_4",
+   "started": "Tue 14:00",
+   "observed": {
+    "DA-T_before": 18.4,
+    "DA-T_heating_commanded": 18.45,
+    "DA-T_released": 18.35,
+    "valve_pos_heating_commanded": 0.05,
+    "valve_pos_released": 0.0
+   },
+   "verdict": "FAIL: no heating response when heating was commanded (valve stuck closed or no hot water)",
+   "passed": false
+  },
+  {
+   "test": "FT003",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_bot_ZN_4",
+   "started": "Wed 09:00",
+   "observed": {
+    "DA-T_before": 20.1,
+    "DA-T_heating_commanded": 28.25,
+    "DA-T_released": 20.15,
+    "valve_pos_heating_commanded": 50.6,
+    "valve_pos_released": 3.6
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT004",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_top_ZN_3",
+   "started": "Thu 08:55",
+   "observed": {
+    "DA-T_before": 21.3,
+    "DA-T_heating_commanded": 41.1,
+    "DA-T_released": 21.1,
+    "valve_pos_heating_commanded": 50.25,
+    "valve_pos_released": 1.35
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT005",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_mid_ZN_3",
+   "started": "Thu 10:15",
+   "observed": {
+    "DA-T_before": 18.0,
+    "DA-T_heating_commanded": 35.65,
+    "DA-T_released": 21.9,
+    "valve_pos_heating_commanded": 50.0,
+    "valve_pos_released": 3.4
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT006",
+   "kind": "vav_damper",
+   "equipment": "VAV-Core_bottom",
+   "started": "Thu 14:30",
+   "observed": {
+    "damper_pos_cmd100": 96.95,
+    "damper_pos_cmd0": 29.15,
+    "airflow_cmd100": 9.4,
+    "airflow_cmd0": 2.85
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 8,
+ "agent": {
+  "llm": "glm-5.3-flash",
+  "calls": 128,
+  "prompt_tokens": 922823,
+  "completion_tokens": 23347,
+  "llm_wall_s": 7736.8,
+  "errors": 0,
+  "invocations": 35,
+  "triggers": {
+   "message": 31,
+   "event": 4,
+   "heartbeat": 0,
+   "followup": 0,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 7736.9,
+  "cas": {
+   "dispatches": 6,
+   "tests": 2,
+   "tests_failed": 1,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 0
+  }
+ },
+ "n_events": 34,
+ "guardrail_rejections": 0,
+ "n_writes": 24,
+ "tech_visits": 4,
+ "operator_notes": 8,
+ "sim_wall_s": 8111.5,
+ "errors": [],
+ "engine_error": null
+}

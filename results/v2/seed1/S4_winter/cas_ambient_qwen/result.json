@@ -1,0 +1,217 @@
+{
+ "scenario": "S4_winter",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_ambient_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 85616.99344936942,
+  "gas_kwh": 59438.4160680514,
+  "hvac_elec_kwh": 2980.281704560705,
+  "unmet_occ_hours": 24.99999999999998,
+  "comfort_kh": 40.551502458544974,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 14506.377637272975,
+  "co2_kg": 45005.00189488394,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 1.8333333333333326
+ },
+ "comfort": {
+  "discomfort_person_h": 3864.8333333333712,
+  "band_violation_kh": 133.85319412342656,
+  "mean_ppd": 7.186928224591474,
+  "peak15_kw": 1148.5290153471428,
+  "peak15_onpeak_kw": 1148.5290153471428,
+  "dr_avg_kw": 829.9119028926794
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 73.41666666666667,
+  "ZN-Core_bottom": 37.416666666666664,
+  "ZN-Core_mid": 97.58333333333333,
+  "ZN-Core_top": 601.6666666666664,
+  "ZN-Perimeter_bot_ZN_1": 86.33333333333333,
+  "ZN-Perimeter_bot_ZN_2": 161.83333333333354,
+  "ZN-Perimeter_bot_ZN_3": 250.3333333333333,
+  "ZN-Perimeter_bot_ZN_4": 110.49999999999986,
+  "ZN-Perimeter_mid_ZN_1": 150.41666666666666,
+  "ZN-Perimeter_mid_ZN_2": 62.66666666666669,
+  "ZN-Perimeter_mid_ZN_3": 401.75,
+  "ZN-Perimeter_mid_ZN_4": 304.7500000000003,
+  "ZN-Perimeter_top_ZN_1": 479.16666666666663,
+  "ZN-Perimeter_top_ZN_2": 257.2500000000007,
+  "ZN-Perimeter_top_ZN_3": 529.4166666666666,
+  "ZN-Perimeter_top_ZN_4": 260.3333333333334
+ },
+ "raw_complaints": 173,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "reheat_valve_stuck_closed",
+    "target": "VAV-Perimeter_bot_ZN_4",
+    "start": "2023-01-16T06:00:00",
+    "detected": true,
+    "ttd_h": 25.416666666666668,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 27.416666666666668
+   },
+   {
+    "id": "inj-0002",
+    "type": "heating_coil_valve_stuck_closed",
+    "target": "AHU-4",
+    "start": "2023-01-17T05:00:00",
+    "detected": true,
+    "ttd_h": 3.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 7.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "boiler_fouling",
+    "target": "BLR-1",
+    "start": "2023-01-18T00:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "setpoint_override",
+    "target": "ZN-Core_top",
+    "start": "2023-01-19T08:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 4,
+  "detection_rate": 0.5,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 14.208333333333334,
+  "repair_rate": 0.5,
+  "n_work_orders": 4,
+  "false_dispatches": 2,
+  "precision": 0.5
+ },
+ "messages": {
+  "n_occupant_msgs": 39,
+  "n_thermal_msgs": 29,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.8620689655172413,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_bot_ZN_4",
+   "started": "Tue 06:55",
+   "observed": {
+    "DA-T_before": 14.0,
+    "DA-T_heating_commanded": 14.1,
+    "DA-T_released": 14.45,
+    "valve_pos_heating_commanded": 0.0,
+    "valve_pos_released": 0.0
+   },
+   "verdict": "FAIL: no heating response when heating was commanded (valve stuck closed or no hot water)",
+   "passed": false
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_heating_coil",
+   "equipment": "AHU-4",
+   "started": "Tue 07:55",
+   "observed": {
+    "SA-T_before": 12.1,
+    "SA-T_test": 12.15,
+    "SA-T-SP_test": 16.1,
+    "valve_pos_test": 0.0
+   },
+   "verdict": "FAIL: supply air does not heat when commanded (heating valve, coil or hot-water supply)",
+   "passed": false
+  },
+  {
+   "test": "FT003",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_top_ZN_3",
+   "started": "Thu 14:35",
+   "observed": {
+    "DA-T_before": 20.8,
+    "DA-T_heating_commanded": 36.85,
+    "DA-T_released": 22.8,
+    "valve_pos_heating_commanded": 9.65,
+    "valve_pos_released": 2.95
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT004",
+   "kind": "ahu_cooling_coil",
+   "equipment": "AHU-3",
+   "started": "Sat 06:05",
+   "observed": {
+    "SA-T_before": 19.2,
+    "SA-T_test": 16.1,
+    "SA-T-SP_test": 16.2,
+    "valve_pos_test": 3.7
+   },
+   "verdict": "pass: supply air follows the lower set point",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 13,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 355,
+  "prompt_tokens": 3821170,
+  "completion_tokens": 125075,
+  "llm_wall_s": 7714.4,
+  "errors": 0,
+  "invocations": 89,
+  "triggers": {
+   "message": 31,
+   "event": 40,
+   "heartbeat": 9,
+   "followup": 9,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 7715.0,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 7
+  }
+ },
+ "n_events": 56,
+ "guardrail_rejections": 12,
+ "n_writes": 64,
+ "tech_visits": 4,
+ "operator_notes": 13,
+ "sim_wall_s": 8524.5,
+ "errors": [],
+ "engine_error": null
+}

@@ -26,6 +26,11 @@ def macros():
             m = re.match(r"\\newcommand\{\\(\w+)\}\{(.*)\}\s*$", line)
             if m:
                 out[m.group(1)] = m.group(2).replace("{,}", ",")
+    import json
+    for name in ("macros_v2.json", "macros_paper.json"):   # experiments/analyze_v2.py, experiments/paper_tables.py
+        j = PAPER / name
+        if j.exists():
+            out.update({k: str(v) for k, v in json.loads(j.read_text()).items()})
     return out
 
 
@@ -131,7 +136,7 @@ figcaption { font-size: 9pt; text-align: left; color: #222; margin-top: 4pt; }
 table { border-collapse: collapse; font-size: 8.3pt; margin: 8pt 0; width: 100%; page-break-inside: avoid; }
 th, td { border-top: 0.5pt solid #999; border-bottom: 0.5pt solid #999; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
 th { background: #f1f1ee; } caption { caption-side: top; font-size: 9pt; text-align: left; margin-bottom: 4pt; }
-code { font-size: 8.5pt; } .eq { text-align: center; } .eqn { float: right; }
+code { font-size: 8.5pt; } pre { font-size: 7.6pt; line-height: 1.3; background: #f6f6f3; padding: 6pt; white-space: pre-wrap; } .eq { text-align: center; } .eqn { float: right; }
 div.csl-entry { font-size: 8.8pt; margin-bottom: 3pt; padding-left: 1.5em; text-indent: -1.5em; }
 .meta { font-size: 9.5pt; color: #333; margin-bottom: 10pt; }
 """
@@ -157,19 +162,64 @@ def run(args, inp):
     return p.stdout
 
 
+def tidy_docx(path):
+    """Compact tables in the DOCX: 8-pt text, tight paragraphs, column widths proportional to their content
+    (pandoc gives every column of a wide pipe table the same width)."""
+    from docx import Document
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt
+    d = Document(path)
+    total = 6.5
+    for t in d.tables:
+        ncol = len(t.columns)
+        lens = [[] for _ in range(ncol)]
+        for row in t.rows:
+            for j, cell in enumerate(row.cells[:ncol]):
+                lens[j].append(len(cell.text))
+        w = [min(70.0, max(5.0, 0.5 * max(L) + 0.5 * sum(L) / len(L))) for L in lens]
+        widths = [total * x / sum(w) for x in w]
+        t.autofit = False
+        lay = OxmlElement("w:tblLayout")
+        lay.set(qn("w:type"), "fixed")
+        t._tbl.tblPr.append(lay)
+        for row in t.rows:
+            for j, cell in enumerate(row.cells[:ncol]):
+                cell.width = Inches(widths[j])
+                for par in cell.paragraphs:
+                    par.paragraph_format.space_before = Pt(0)
+                    par.paragraph_format.space_after = Pt(0)
+                    par.paragraph_format.line_spacing = 1.0
+                    for r in par.runs:
+                        r.font.size = Pt(8)
+        for j, gc in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))):
+            gc.set(qn("w:w"), str(int(widths[j] * 1440)))
+    d.save(path)
+
+
 def main():
     BUILD.mkdir(exist_ok=True)
     src = (PAPER / "manuscript.md").read_text()
     text = number_refs(expand(includes(src), macros()))
     meta, body = header_block(text)
-    front = (f"---\ntitle: \"{meta['title']}\"\nauthor: \"{meta['author']} ({meta['affiliation']}; {meta['email']})\"\n"
-             f"bibliography: references.bib\nlink-citations: true\nreference-section-title: References\n---\n\n")
+    # affiliations: "a; b" in the header -> superscript letters (Elsevier style)
+    affs = [a.strip() for a in meta["affiliation"].split(";")]
+    letters = "abcdefgh"
+    sup = ",".join(letters[i] for i in range(len(affs)))
+    front = (f"---\ntitle: \"{meta['title']}\"\nauthor: '{meta['author']}^{sup},\\*^'\n"
+             f"bibliography: references.bib\ncsl: elsevier-with-titles.csl\nlink-citations: true\n---\n\n")
+    front += "".join(f"^{letters[i]}^ {a}\\\n" for i, a in enumerate(affs))
+    front += f"^\\*^ Corresponding author. E-mail: {meta['email']}\n\n"
+    hl_block = re.search(r"# Highlights \{-\}\n\n(.*?)\n\n#", body, flags=re.S).group(1)
+    for h in re.findall(r"^- (.+)$", hl_block, flags=re.M):
+        if len(h) > 85:
+            print(f"WARNING highlight longer than 85 characters ({len(h)}): {h}")
     kw = f"\n**Keywords:** {meta['keywords']}\n\n"
-    body = body.replace("# References {-}\n", "")
     md = front + body.replace("# Introduction", kw + "# Introduction", 1)
     (BUILD / "manuscript_expanded.md").write_text(md)
     # ---- DOCX (native equations)
     run(["-f", "markdown", "-t", "docx", "--citeproc", "-o", str(PAPER / "manuscript.docx")], md)
+    tidy_docx(PAPER / "manuscript.docx")
     # ---- HTML -> PDF
     html_md = display_math_to_images(md, BUILD / "eq")
     html = run(["-f", "markdown", "-t", "html5", "--standalone", "--citeproc", "--metadata", "lang=en"], html_md).decode()
@@ -186,19 +236,20 @@ def main():
     tex_main = "\\section{Introduction}" + tex_main[1] if len(tex_main) == 2 else tex_body
     hl = re.search(r"# Highlights \{-\}\n\n(.*?)\n\n# ", body, flags=re.S).group(1)
     hl_items = "\n".join("\\item " + h[2:] for h in hl.splitlines() if h.startswith("- "))
+    aff_tex = "\n".join(f"\\affiliation[{letters[i]}]{{{a}}}" for i, a in enumerate(affs))
     kw_tex = meta["keywords"].replace("; ", " \\sep ")
-    latex = f"""\\documentclass[preprint,12pt,authoryear]{{elsarticle}}
+    latex = f"""\\documentclass[preprint,12pt]{{elsarticle}}
 \\usepackage{{graphicx,amsmath,amssymb,booktabs,longtable,array,calc,hyperref,textcomp}}
 \\providecommand{{\\tightlist}}{{\\setlength{{\\itemsep}}{{0pt}}\\setlength{{\\parskip}}{{0pt}}}}
 \\def\\pandocbounded#1{{#1}}
-\\journal{{Energy and Buildings}}
+\\journal{{{meta.get('journal', '')}}}
 \\begin{{document}}
 \\begin{{frontmatter}}
 \\title{{{meta['title']}}}
-\\author{{{meta['author']}\\corref{{cor1}}}}
+\\author[{','.join(letters[i] for i in range(len(affs)))}]{{{meta['author']}\\corref{{cor1}}}}
 \\ead{{{meta['email']}}}
 \\cortext[cor1]{{Corresponding author}}
-\\affiliation{{organization={{University of Arizona}}, city={{Tucson}}, state={{AZ}}, country={{USA}}}}
+{aff_tex}
 \\begin{{abstract}}
 {abs_tex}
 \\end{{abstract}}
@@ -210,7 +261,7 @@ def main():
 \\end{{keyword}}
 \\end{{frontmatter}}
 {tex_main}
-\\bibliographystyle{{elsarticle-harv}}
+\\bibliographystyle{{elsarticle-num}}
 \\bibliography{{references}}
 \\end{{document}}
 """

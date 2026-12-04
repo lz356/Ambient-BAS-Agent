@@ -1,0 +1,303 @@
+{
+ "scenario": "S6_heatwave",
+ "config": {
+  "agent": "llm",
+  "mode": "reactive",
+  "cas": "copilot",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "name": "cas_copilot"
+ },
+ "kpi": {
+  "elec_kwh": 130887.02995143617,
+  "gas_kwh": 1838.481813670207,
+  "hvac_elec_kwh": 41411.04293867341,
+  "unmet_occ_hours": 58.5833333333334,
+  "comfort_kh": 134.92543226622632,
+  "co2_over_1000_h": 4.999999999999999,
+  "steps": 2016,
+  "cost_usd": 19414.45569354306,
+  "co2_kg": 45291.271481550095,
+  "pm25_over_15_h": 1.1666666666666665,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 9019.583333333272,
+  "band_violation_kh": 313.5196902773903,
+  "mean_ppd": 9.647105093132687,
+  "peak15_kw": 1656.7270818082598,
+  "peak15_onpeak_kw": 1656.7270818082598,
+  "dr_avg_kw": 1274.9241676056968
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 2798.916666666665,
+  "ZN-Core_bottom": 2390.416666666665,
+  "ZN-Core_mid": 1076.0833333333335,
+  "ZN-Core_top": 827.3333333333329,
+  "ZN-Perimeter_bot_ZN_1": 133.5833333333332,
+  "ZN-Perimeter_bot_ZN_2": 70.9166666666667,
+  "ZN-Perimeter_bot_ZN_3": 120.0833333333333,
+  "ZN-Perimeter_bot_ZN_4": 178.91666666666686,
+  "ZN-Perimeter_mid_ZN_1": 238.50000000000037,
+  "ZN-Perimeter_mid_ZN_2": 127.41666666666656,
+  "ZN-Perimeter_mid_ZN_3": 211.5833333333333,
+  "ZN-Perimeter_mid_ZN_4": 243.50000000000034,
+  "ZN-Perimeter_top_ZN_1": 155.25,
+  "ZN-Perimeter_top_ZN_2": 89.41666666666664,
+  "ZN-Perimeter_top_ZN_3": 111.99999999999987,
+  "ZN-Perimeter_top_ZN_4": 245.66666666666725
+ },
+ "raw_complaints": 256,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "ZN-Core_bottom/ZN-T",
+    "start": "2023-06-19T07:00:00",
+    "detected": true,
+    "ttd_h": 10.166666666666666,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 30.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "supply_fan_failure",
+    "target": "AHU-4",
+    "start": "2023-06-20T11:00:00",
+    "detected": true,
+    "ttd_h": 2.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 6.0
+   },
+   {
+    "id": "inj-0004",
+    "type": "cooling_coil_valve_stuck_closed",
+    "target": "AHU-2",
+    "start": "2023-06-21T13:00:00",
+    "detected": true,
+    "ttd_h": 1.0833333333333333,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 3.0833333333333335
+   }
+  ],
+  "n_faults": 3,
+  "detection_rate": 1.0,
+  "diagnosis_acc": 0.6666666666666666,
+  "mean_ttd_h": 4.416666666666667,
+  "repair_rate": 1.0,
+  "n_work_orders": 8,
+  "false_dispatches": 4,
+  "precision": 0.5
+ },
+ "messages": {
+  "n_occupant_msgs": 48,
+  "n_thermal_msgs": 38,
+  "response_rate": 0.9166666666666666,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.8947368421052632,
+  "category_accuracy": 0.9777777777777777
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_damper",
+   "equipment": "VAV-Basement",
+   "started": "Tue 11:05",
+   "observed": {
+    "damper_pos_cmd100": 0.0,
+    "damper_pos_cmd0": 0.0,
+    "airflow_cmd100": 0.0,
+    "airflow_cmd0": 0.01
+   },
+   "verdict": "FAIL: damper does not follow the command (feedback 0.0% vs 0.0%, airflow 0.0 vs 0.01 m3/s)",
+   "passed": false
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-4",
+   "started": "Tue 18:05",
+   "observed": {
+    "OA-T": 35.1,
+    "RA-T": 23.1,
+    "OAD-POS_cmd100": 100.0,
+    "OAD-POS_cmd0": 0.1,
+    "MA-T_cmd100": 34.55,
+    "MA-T_cmd0": 23.5,
+    "OA_fraction_cmd100": 95.42,
+    "OA_fraction_cmd0": 3.33
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT003",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-2",
+   "started": "Tue 20:00",
+   "observed": {
+    "OA-T": 30.3,
+    "RA-T": 24.5,
+    "OAD-POS_cmd100": 100.0,
+    "OAD-POS_cmd0": 0.05,
+    "MA-T_cmd100": 30.0,
+    "MA-T_cmd0": 24.5,
+    "OA_fraction_cmd100": 94.83,
+    "OA_fraction_cmd0": 0.0
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT004",
+   "kind": "vav_damper",
+   "equipment": "VAV-Perimeter_top_ZN_3",
+   "started": "Wed 10:20",
+   "observed": {
+    "damper_pos_cmd100": 93.75,
+    "damper_pos_cmd0": 29.1,
+    "airflow_cmd100": 1.42,
+    "airflow_cmd0": 0.44
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT005",
+   "kind": "ahu_cooling_coil",
+   "equipment": "AHU-2",
+   "started": "Wed 13:45",
+   "observed": {
+    "SA-T_before": 30.6,
+    "SA-T_test": 31.05,
+    "SA-T-SP_test": 27.6,
+    "valve_pos_test": 0.05
+   },
+   "verdict": "FAIL: supply air does not cool when commanded (cooling valve, coil or chilled-water supply)",
+   "passed": false
+  },
+  {
+   "test": "FT006",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Basement",
+   "started": "Wed 15:45",
+   "observed": {
+    "DA-T_before": 15.6,
+    "DA-T_heating_commanded": 18.95,
+    "DA-T_released": 15.8,
+    "valve_pos_heating_commanded": 49.95,
+    "valve_pos_released": 0.15
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT007",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Core_top",
+   "started": "Thu 10:20",
+   "observed": {
+    "DA-T_before": 12.9,
+    "DA-T_heating_commanded": 16.75,
+    "DA-T_released": 15.95,
+    "valve_pos_heating_commanded": 0.65,
+    "valve_pos_released": 0.2
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT008",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Basement",
+   "started": "Fri 15:35",
+   "observed": {
+    "DA-T_before": 18.6,
+    "DA-T_heating_commanded": 21.75,
+    "DA-T_released": 18.45,
+    "valve_pos_heating_commanded": 50.0,
+    "valve_pos_released": 0.0
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT009",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-3",
+   "started": "Fri 18:00",
+   "observed": {
+    "OA-T": 14.6,
+    "RA-T": 23.9,
+    "OAD-POS_cmd100": 99.7,
+    "OAD-POS_cmd0": 0.1,
+    "MA-T_cmd100": 14.8,
+    "MA-T_cmd0": 24.05,
+    "OA_fraction_cmd100": 97.85,
+    "OA_fraction_cmd0": -1.61
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT010",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_top_ZN_4",
+   "started": "Sat 13:15",
+   "observed": {
+    "DA-T_before": 13.2,
+    "DA-T_heating_commanded": 20.2,
+    "DA-T_released": 18.0,
+    "valve_pos_heating_commanded": 6.3,
+    "valve_pos_released": 7.65
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 11,
+ "agent": {
+  "llm": "glm-5.3-flash",
+  "calls": 187,
+  "prompt_tokens": 1417858,
+  "completion_tokens": 37688,
+  "llm_wall_s": 5602.9,
+  "errors": 0,
+  "invocations": 48,
+  "triggers": {
+   "message": 40,
+   "event": 8,
+   "heartbeat": 0,
+   "followup": 0,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 5603.1,
+  "cas": {
+   "dispatches": 3,
+   "tests": 2,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 0
+  }
+ },
+ "n_events": 115,
+ "guardrail_rejections": 8,
+ "n_writes": 51,
+ "tech_visits": 8,
+ "operator_notes": 11,
+ "sim_wall_s": 5815.0,
+ "errors": [],
+ "engine_error": null
+}

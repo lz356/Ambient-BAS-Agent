@@ -1,0 +1,82 @@
+[
+ {
+  "time": "2023-10-09T09:50:00",
+  "priority": "low",
+  "text": "Occupant messages (non-HVAC): (1) 3rd-floor restroom out of paper towels \u2014 needs janitorial restock. (2) Request to book the large conference room Friday \u2014 needs room-booking handling."
+ },
+ {
+  "time": "2023-10-09T12:15:00",
+  "priority": "low",
+  "text": "Occupant question (non-HVAC): \"Is the parking garage closing early today?\" \u2014 needs an answer from building management."
+ },
+ {
+  "time": "2023-10-11T09:25:00",
+  "priority": "low",
+  "text": "Occupant message M0010 (09:05): WiFi keeps dropping in the conference room. This is an IT/network issue, not HVAC \u2014 no BAS action taken. Please route to IT."
+ },
+ {
+  "time": "2023-10-11T10:45:00",
+  "priority": "normal",
+  "text": "Two non-HVAC occupant messages forwarded for handling: M0012 (10:25) asks whether the parking garage is closing early today \u2014 please confirm garage hours. M0013 (10:40) reports a printer repeatedly jamming on the occupant's floor \u2014 please arrange printer service. No BAS action taken."
+ },
+ {
+  "time": "2023-10-11T11:30:00",
+  "priority": "low",
+  "text": "Occupant message M0014 (11:10): \"Is the parking garage closing early today?\" \u2014 non-HVAC, forwarded for handling. (Similar question M0012 earlier today; please confirm garage hours are being communicated to occupants.)"
+ },
+ {
+  "time": "2023-10-11T15:10:00",
+  "priority": "normal",
+  "text": "Recurring pattern, 3rd day: AHU supply-air temp resets far below set point (12.8-12.9 C vs 16-17 C SP), causing core-zone overcooling complaints (floors 1, 9, 12) and now compensating warm complaints. I'm managing with temporary SA-T-SP overrides (currently AHU-1 15.5, AHU-2 15, AHU-3 15, expiring 19:10-19:40). Please have controls tech check the SA-T reset logic / SA-T sensor calibration on AHU-1/2/3 \u2014 this looks like a persistent reset or sensor fault, not a one-off."
+ },
+ {
+  "time": "2023-10-11T17:00:00",
+  "priority": "low",
+  "text": "Non-HVAC: occupant reports printer repeatedly jamming on their floor (M0020) \u2014 please route to office services/IT."
+ },
+ {
+  "time": "2023-10-12T12:00:00",
+  "priority": "normal",
+  "text": "WO001 (AHU-2, recurring SA-T reset fault) returned no_fault_found. SA-T currently tracks SP on AHU-1/2/3, but my SA-T-SP overrides (expiring 18:35 today) mask the fault \u2014 the daily drop to 12.8 C occurs ~06:00 under normal reset logic. Plan: leave overrides to expire, monitor tomorrow morning ~06:00-07:00. If SA-T drops to 12.8 again despite a normal SP, the fault is in the SA-T reset sequence (likely global, affects AHU-1/2/3) and I'll re-dispatch with that specific evidence. Note: 4th heat complaint from 12th-floor core near elevators in 3 days with normal zone readings \u2014 possible sensor bias/local hot spot; will dispatch on VAV-Core_top/ZN-Core_top if it recurs."
+ },
+ {
+  "time": "2023-10-12T15:05:00",
+  "priority": "low",
+  "text": "Occupant message M0027 (14:45): \"Printer on my floor is jammed again\" \u2014 non-HVAC maintenance issue, forwarded for action. No HVAC action taken."
+ },
+ {
+  "time": "2023-10-12T17:00:00",
+  "priority": "normal",
+  "text": "Non-HVAC maintenance: occupant message M0029 (16:40) \"Printer on my floor is jammed again\" \u2014 repeat issue, please arrange printer service. No HVAC action taken."
+ },
+ {
+  "time": "2023-10-13T07:00:00",
+  "priority": "normal",
+  "text": "Recurring cold-SA pattern confirmed again this morning (Fri 07:00): all AHUs back at SA-T 12.8 C after my temporary overrides expired. Dispatched WO on AHU-2 SA-T reset logic (setpoint_or_reset_error) \u2014 this is now the 4th consecutive day. WO002 (VAV-Core_top sensor) and WO003 (VAV-Basement sensor) techs arrive ~11:00 today. Suggest reviewing the global SA-T reset sequence across AHU-1/2/3/4 if the WO finds no local fault."
+ },
+ {
+  "time": "2023-10-13T13:25:00",
+  "priority": "high",
+  "text": "Escalation: the recurring cold supply-air pattern persists despite WO004 (AHU-2, no fault found). Today at 13:05 a 9th-floor south-perimeter occupant reported heat (room 9156): zone 23.9 C, cooling loop 41%, damper 58%, but only 13.0 C supply air available. This is the first perimeter_mid zone affected \u2014 the pattern now hits core and perimeter zones on all floors daily after the morning SA-T reset to 12.8 C. Since the AHU-level tech found no fault, this points to a global SA-T reset schedule/logic issue (possibly in the BAS supervisory controller or a shared reset sequence) rather than individual AHU hardware. Request: review the SA-T reset program/schedule across AHU-1/2/3/4. Meanwhile I'm mitigating with temporary zone offsets and AHU-1/SA-T-SP 15 C (exp 16:40)."
+ },
+ {
+  "time": "2023-10-13T16:50:00",
+  "priority": "low",
+  "text": "Occupant report (M0041, 16:30 Fri): the kitchen coffee machine is broken. Not an HVAC issue \u2014 please arrange repair/replacement."
+ },
+ {
+  "time": "2023-10-14T00:45:00",
+  "priority": "normal",
+  "text": "AHU-1 is running in occupied mode (OCC-MODE=2, fan 30%, OA damper 72%) during unoccupied Saturday hours while all other AHUs are off. No occupancy (RA-CO2 ~427 ppm); it is overcooling the empty ground floor and wasting energy. Work order dispatched for schedule/mode error. No safety issue overnight."
+ },
+ {
+  "time": "2023-10-14T07:00:00",
+  "priority": "high",
+  "text": "Recurring root-cause issue (all week): all four AHUs run a fixed 12.8 C SA-T set point with no cold-weather reset. With OA now 2.5-3.5 C this delivers near-freezing air and caused ~10 cold complaints (floors 1, 2-11 core/perimeter, 12, basement). I keep applying temporary 15-18 C overrides (active again now, 6 h), but this needs a permanent fix: please have controls vendor implement a warm-weather/outdoor-air-based SA-T reset (e.g. SA-T-SP = 12.8 + reset as OA drops below ~15 C). Also open: WO005 (AHU-1 stuck in occupied mode, ETA Mon 11:00) and WO006 (VAV-Core_bottom reheat valve stuck closed, ETA Mon 09:00). WO001-WO004 returned no fault found \u2014 consistent with the reset-logic root cause rather than equipment faults."
+ },
+ {
+  "time": "2023-10-15T07:30:00",
+  "priority": "normal",
+  "text": "WO005 (AHU-1 stuck occupied, schedule_error) \u2014 please expedite if possible. AHU-1 has now run continuously through the weekend (OCC-MODE=2, ~55% OA frac at 5 \u00b0C outdoor), wasting fan/cooling energy and dragging floor-1 zones down to ~18.6 \u00b0C. Temporary mitigations (SA-T-SP 18 \u00b0C + zone offsets) hold comfort but expire Sun 09:30 and only mask the root cause. Building is unoccupied Sunday, so no comfort urgency \u2014 but every extra hour of runtime is pure waste."
+ }
+]

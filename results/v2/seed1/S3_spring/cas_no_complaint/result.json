@@ -1,0 +1,169 @@
+{
+ "scenario": "S3_spring",
+ "config": {
+  "agent": "cas",
+  "control": {
+   "profile": "g36"
+  },
+  "complaint_offsets": false,
+  "name": "cas_no_complaint"
+ },
+ "kpi": {
+  "elec_kwh": 108169.76084973461,
+  "gas_kwh": 5866.315908725866,
+  "hvac_elec_kwh": 18475.910336971905,
+  "unmet_occ_hours": 56.750000000000234,
+  "comfort_kh": 45.733535519241805,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16128.534815663814,
+  "co2_kg": 39433.10027836111,
+  "pm25_over_15_h": 1.2499999999999998,
+  "tvoc_over_500_h": 0.75
+ },
+ "comfort": {
+  "discomfort_person_h": 15599.083333333625,
+  "band_violation_kh": 79.07119502838347,
+  "mean_ppd": 11.853596682382525,
+  "peak15_kw": 1285.8456811370668,
+  "peak15_onpeak_kw": 1285.8456811370668,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 4839.250000000002,
+  "ZN-Core_bottom": 3054.2500000000014,
+  "ZN-Core_mid": 1571.5000000000007,
+  "ZN-Core_top": 1328.583333333333,
+  "ZN-Perimeter_bot_ZN_1": 445.8333333333324,
+  "ZN-Perimeter_bot_ZN_2": 263.7500000000001,
+  "ZN-Perimeter_bot_ZN_3": 479.58333333333286,
+  "ZN-Perimeter_bot_ZN_4": 349.83333333333286,
+  "ZN-Perimeter_mid_ZN_1": 296.33333333333303,
+  "ZN-Perimeter_mid_ZN_2": 236.25000000000048,
+  "ZN-Perimeter_mid_ZN_3": 493.83333333333235,
+  "ZN-Perimeter_mid_ZN_4": 365.9999999999993,
+  "ZN-Perimeter_top_ZN_1": 453.7499999999995,
+  "ZN-Perimeter_top_ZN_2": 434.49999999999886,
+  "ZN-Perimeter_top_ZN_3": 593.1666666666661,
+  "ZN-Perimeter_top_ZN_4": 392.6666666666664
+ },
+ "raw_complaints": 313,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "economizer_disabled",
+    "target": "AHU-2",
+    "start": "2023-05-15T08:00:00",
+    "detected": true,
+    "ttd_h": 37.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 51.0
+   },
+   {
+    "id": "inj-0002",
+    "type": "reheat_valve_stuck_open",
+    "target": "VAV-Core_top",
+    "start": "2023-05-16T09:00:00",
+    "detected": true,
+    "ttd_h": 28.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 32.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "sensor_bias",
+    "target": "ZN-Perimeter_mid_ZN_4/ZN-T",
+    "start": "2023-05-17T07:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "indoor_pollutant_source",
+    "target": "Perimeter_mid_ZN_2",
+    "start": "2023-05-18T10:00:00",
+    "detected": true,
+    "ttd_h": 13.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 25.0
+   }
+  ],
+  "n_faults": 4,
+  "detection_rate": 0.75,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 26.0,
+  "repair_rate": 0.75,
+  "n_work_orders": 7,
+  "false_dispatches": 3,
+  "precision": 0.5714285714285714
+ },
+ "messages": {
+  "n_occupant_msgs": 77,
+  "n_thermal_msgs": 65,
+  "response_rate": 1.0,
+  "median_reply_min": 0.0,
+  "zone_accuracy": 0.9538461538461539,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-2",
+   "started": "Mon 11:00",
+   "observed": {
+    "OA-T": 15.7,
+    "RA-T": 24.6,
+    "OAD-POS_cmd100": 99.75,
+    "OAD-POS_cmd0": 0.05,
+    "MA-T_cmd100": 15.8,
+    "MA-T_cmd0": 24.05,
+    "OA_fraction_cmd100": 98.88,
+    "OA_fraction_cmd0": 6.18
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Core_top",
+   "started": "Tue 12:00",
+   "observed": {
+    "DA-T_before": 25.1,
+    "DA-T_heating_commanded": 23.3,
+    "DA-T_released": 24.6,
+    "valve_pos_heating_commanded": 20.7,
+    "valve_pos_released": 27.75
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 12,
+ "agent": {
+  "dispatches": 7,
+  "tests": 2,
+  "tests_failed": 0,
+  "forwarded": 12,
+  "intents_acted": 1,
+  "complaint_offsets": 0,
+  "findings": 0
+ },
+ "n_events": 59,
+ "guardrail_rejections": 0,
+ "n_writes": 0,
+ "tech_visits": 6,
+ "operator_notes": 12,
+ "sim_wall_s": 162.5,
+ "errors": [],
+ "engine_error": null
+}

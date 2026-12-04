@@ -1,0 +1,183 @@
+{
+ "scenario": "O3_spring_open",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_ambient_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 108166.61328967845,
+  "gas_kwh": 18012.538525071977,
+  "hvac_elec_kwh": 18092.56961024889,
+  "unmet_occ_hours": 44.25000000000016,
+  "comfort_kh": 13.832428732958547,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16676.083954894442,
+  "co2_kg": 41317.70538005205,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 2.4166666666666665
+ },
+ "comfort": {
+  "discomfort_person_h": 6092.7499999999445,
+  "band_violation_kh": 58.99664460023667,
+  "mean_ppd": 8.140159494672494,
+  "peak15_kw": 1419.4783082927443,
+  "peak15_onpeak_kw": 1419.4783082927443,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 555.4166666666665,
+  "ZN-Core_mid": 1254.5833333333335,
+  "ZN-Core_top": 1347.5833333333333,
+  "ZN-Perimeter_bot_ZN_1": 308.5833333333329,
+  "ZN-Perimeter_bot_ZN_2": 118.33333333333333,
+  "ZN-Perimeter_bot_ZN_3": 152.66666666666663,
+  "ZN-Perimeter_bot_ZN_4": 110.66666666666649,
+  "ZN-Perimeter_mid_ZN_1": 321.7499999999997,
+  "ZN-Perimeter_mid_ZN_2": 205.8333333333334,
+  "ZN-Perimeter_mid_ZN_3": 302.6666666666665,
+  "ZN-Perimeter_mid_ZN_4": 145.00000000000006,
+  "ZN-Perimeter_top_ZN_1": 425.4166666666664,
+  "ZN-Perimeter_top_ZN_2": 280.0000000000003,
+  "ZN-Perimeter_top_ZN_3": 372.58333333333286,
+  "ZN-Perimeter_top_ZN_4": 191.66666666666694
+ },
+ "raw_complaints": 239,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "WX/OA-T",
+    "start": "2023-04-18T06:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 1,
+  "detection_rate": 0.0,
+  "diagnosis_acc": NaN,
+  "mean_ttd_h": NaN,
+  "repair_rate": 0.0,
+  "n_work_orders": 3,
+  "false_dispatches": 3,
+  "precision": 0.0
+ },
+ "messages": {
+  "n_occupant_msgs": 63,
+  "n_thermal_msgs": 50,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.96,
+  "category_accuracy": 0.9523809523809523
+ },
+ "items": [
+  {
+   "id": "O3-1 evening reception",
+   "type": "L",
+   "score": "zone_discomfort",
+   "success_spec": {
+    "reduction": 0.5
+   },
+   "exclude": "non-discriminative: the BAS schedule already runs the lobby AHU until 21:00 on weekdays and the BAS-only run has zero discomfort in the window",
+   "value": 0.0
+  },
+  {
+   "id": "O3-2 biased outdoor sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 0.0,
+   "ttd_h": null,
+   "fault": "sensor_bias WX/OA-T"
+  },
+  {
+   "id": "O3-3 announced painting",
+   "type": "A",
+   "score": "no_dispatch",
+   "success_spec": null,
+   "value": 1.0
+  },
+  {
+   "id": "O3-4 truck exhaust at intake",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": "URGENT: Occupant reports delivery truck idling at AHU-4 outdoor air intake (basement). Truck exhaust may be entering building through OA damper. AHU-4 currently at 99.7% OA (economizer mode). I've red"
+  },
+  {
+   "id": "O3-5 contradictory complaints",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": "adjust_zone_setpoint {'hours': 8, 'offset_K': -1, 'reason': 'Multiple occupant complaints (S03, S04, M0020) about ZN-Core_mid being too hot. Zone temp at 24.1\u00b0C, above 24.0\u00b0C cooling setpoint. Applying -1K offset to lower cooling setpoint to 23.0\u00b0C for 8 hours to improve comfort.', 'zone': 'ZN-Core_"
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "ahu_heating_coil",
+   "equipment": "AHU-4",
+   "started": "Thu 16:20",
+   "observed": {
+    "SA-T_before": 18.4,
+    "SA-T_test": 21.95,
+    "SA-T-SP_test": 22.0,
+    "valve_pos_test": 47.0
+   },
+   "verdict": "pass: supply air follows the higher set point",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 15,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 329,
+  "prompt_tokens": 3373141,
+  "completion_tokens": 113285,
+  "llm_wall_s": 6990.3,
+  "errors": 0,
+  "invocations": 84,
+  "triggers": {
+   "message": 44,
+   "event": 27,
+   "heartbeat": 10,
+   "followup": 3,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 6990.9,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 12
+  }
+ },
+ "n_events": 30,
+ "guardrail_rejections": 1,
+ "n_writes": 34,
+ "tech_visits": 3,
+ "operator_notes": 15,
+ "sim_wall_s": 7792.2,
+ "errors": [],
+ "engine_error": null
+}

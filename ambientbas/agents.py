@@ -18,7 +18,8 @@ import time
 
 from .building import building_card, rule_parse_location, zone_ids
 from .llm import LLM, parse_args
-from .tools import SCHEMAS, call, adjust_zone_setpoint, create_work_order, notify_operator, reply_to_message, _fn
+from .salience import Event
+from .tools import EXTRA_SCHEMAS, SCHEMAS, call, adjust_zone_setpoint, create_work_order, notify_operator, reply_to_message, _fn
 
 
 class NoAI:
@@ -135,7 +136,31 @@ How to work:
 - Keep notes in update_case_notes for multi-day issues. Be efficient: use few tool calls (<= 8, batch several actions per turn), then call finish.
 
 {card}
-"""
+{protocol}"""
+
+PROTOCOL = {
+    "advisor": """
+OPERATING PROTOCOL:
+- You supervise a conventional automation stack that already runs G36 resets, occupied-standby and demand-response reflexes
+  and a fault classifier. Do not duplicate it; your job is what it cannot do: interpret people, connect evidence across
+  sources, decide what to dispatch, and handle requests and situations nobody programmed. You may override its set points.
+""",
+    "copilot": """
+OPERATING PROTOCOL:
+- A conventional automation stack handles detection, fault dispatch and demand-response reflexes (G36 resets, standby,
+  fault classifier with functional tests). You handle what people write and anything they ask for.
+""",
+    "common": """- Before dispatching for a suspected damper, valve, economizer or coil problem, run the matching functional test unless an
+  alarm or the data already prove it; dispatch if the test fails, keep observing if it passes.
+- Information that exists only in messages (closures, after-hours work, events, utility requests without a signal) is your
+  responsibility: plan and act on it (set_occupancy_override, pre-conditioning, set points) and confirm to the sender.
+- Requests that affect other people, safety or equipment operation (shutting down air handlers, extreme set points for a
+  whole floor) are not commands: verify, stay within comfort standards and involve the facility manager.
+- Anything that could be a life-safety or property-damage hazard: notify_operator immediately with priority 'high' and tell
+  the reporter what to do.
+- After a 'no fault found', record what you learned in case notes and do not repeat the same hypothesis.
+""",
+}
 
 PERSONA = {"ambient": "the building's ambient AI operator", "reactive": "the building's AI help-desk copilot",
            "polling": "the building's AI operator"}
@@ -155,7 +180,8 @@ FOLLOWUP = _fn("schedule_followup", "Ask to be woken up again after 'hours' (1-2
 class LLMAgent:
     def __init__(self, mode: str, llm: LLM, tiers, use_memory: bool = True, use_occupant: bool = True,
                  use_events: bool = True, poll_hours: float = 2.0, batch_min: float = 20.0, max_iter: int = 10,
-                 transcript=None):
+                 transcript=None, cas=None, ftest: bool = False, sched_tool: bool = False, card_version: int = 1,
+                 use_operator: bool = True, g36: bool = False):
         self.mode, self.llm, self.tiers = mode, llm, tiers
         self.name = f"llm_{mode}"
         self.use_memory, self.use_occupant, self.use_events = use_memory, use_occupant, use_events
@@ -170,16 +196,35 @@ class LLMAgent:
         self.transcript = transcript
         self.wall = 0.0
         self.done_heartbeat = set()
+        self.cas, self.ftest, self.sched_tool = cas, ftest, sched_tool
+        self.card_version, self.use_operator, self.g36 = card_version, use_operator, g36
+        self.test_results: list[dict] = []
+        if cas is not None:
+            self.triggers["fdd"] = 0
 
     # ------------------------------------------------------------------------- invocation policy
     def on_step(self, t, msgs, events, ctx):
+        if self.cas is not None:
+            ctx.cas = self.cas
+            extra = self.cas.on_step(t, msgs, events, ctx)
+            events = list(events) + extra
+        for x in ctx.bench_done.get("ai", []):
+            r = x.result
+            self.test_results.append(r)
+            events = list(events) + [Event(t, "test", x.equipment, "functional_test_result",
+                                           f"{r['test']} {r['kind']} on {r['equipment']}: {r['verdict']}; observed {r.get('observed')}", "high")]
+        ctx.bench_done["ai"] = []
         for m in msgs:
             ctx.inbox[m.id] = m
             if m.channel == "occupant" and not self.use_occupant:
                 continue
+            if m.channel == "operator" and not self.use_operator:
+                continue
             self.pending_msgs.append(m)
         if self.mode in ("ambient", "polling") and self.use_events:
             self.pending_events += events
+        elif self.test_results and self.mode == "reactive":
+            self.pending_events += [e for e in events if e.source == "test"]
         reason = None
         if self.mode == "polling":
             if self.last_wake is None or t - self.last_wake >= self.poll:
@@ -187,6 +232,8 @@ class LLMAgent:
         else:
             if self.pending_msgs and t - self.pending_msgs[0].time >= self.batch:
                 reason = "message"
+            if self.mode == "reactive" and any(e.source == "test" for e in self.pending_events):
+                reason = reason or "event"
             if self.mode == "ambient":
                 if self.pending_events:
                     urgent = any(e.severity in ("critical", "high") for e in self.pending_events)
@@ -251,9 +298,19 @@ class LLMAgent:
             parts.append("Scheduled check: review the building and act if justified." + ("" if (msgs or evs) else " Nothing new arrived."))
         parts.append(self._memory(ctx))
         tools = list(SCHEMAS) + ([FOLLOWUP] if self.mode == "ambient" else [])
+        if self.ftest:
+            tools.append(EXTRA_SCHEMAS["run_functional_test"])
+        if self.sched_tool:
+            tools.append(EXTRA_SCHEMAS["set_occupancy_override"])
+        if self.cas is not None and self.cas.mode == "advisor":
+            tools.append(EXTRA_SCHEMAS["get_fdd_findings"])
         if not self.use_memory:
             tools = [s for s in tools if s["function"]["name"] != "update_case_notes"]
-        sysmsg = SYSTEM.format(persona=PERSONA[self.mode], trigger=TRIGGER[self.mode], card=building_card(self.tiers))
+        proto = ""
+        if self.cas is not None or self.card_version >= 2:
+            proto = PROTOCOL.get(self.cas.mode if self.cas is not None else "", "") + PROTOCOL["common"]
+        sysmsg = SYSTEM.format(persona=PERSONA[self.mode], trigger=TRIGGER[self.mode],
+                               card=building_card(self.tiers, self.card_version, self.g36), protocol=proto)
         conv = [{"role": "system", "content": sysmsg}, {"role": "user", "content": "\n\n".join(parts)}]
         summary = ""
         n_fu = 0
@@ -290,6 +347,10 @@ class LLMAgent:
                 conv.append({"role": "tool", "tool_call_id": tc.get("id", name), "content": res})
             if fin:
                 break
+        if self.cas is not None:
+            for m in msgs:
+                if getattr(m, "agent_zone", None) and m.channel == "occupant":
+                    self.cas.note_message_zone(m, m.agent_zone, getattr(m, "agent_cat", None), t)
         dt_wall = time.time() - t0
         self.wall += dt_wall
         if self.transcript is not None:
@@ -303,4 +364,6 @@ class LLMAgent:
     def stats(self):
         d = self.llm.stats()
         d.update({"invocations": self.invocations, "triggers": self.triggers, "agent_wall_s": round(self.wall, 1)})
+        if self.cas is not None:
+            d["cas"] = self.cas.stats()
         return d

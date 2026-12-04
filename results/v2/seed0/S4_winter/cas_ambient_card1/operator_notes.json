@@ -1,0 +1,102 @@
+[
+ {
+  "time": "2023-01-16T14:35:00",
+  "priority": "normal",
+  "text": "MLK holiday follow-up: AHU-3 recovery burn ended 14:00, AHU-3 off again, all floor-12 zones above setback. WO003 repaired (VAV-Perimeter_bot_ZN_4 reheat valve freed, zone back to 19.6 C, my temp offset released). WO001/WO002 closed no-fault-found \u2014 but AHU-2 and AHU-3 both ran occupied on the holiday, so the BAS holiday calendar for MLK Day appears missing/incorrect. Please have the BAS admin add the 2023 holiday schedule (next: Presidents' Day Feb 20) to avoid repeat energy waste."
+ },
+ {
+  "time": "2023-01-17T01:35:00",
+  "priority": "normal",
+  "text": "Recurring AHU-3 schedule fault: AHU-3 is again running in OCC-MODE=1 overnight (Tue 01:35, supply fan 29.6%, heating coil ~100%, SA-T 25.8 C) despite building unoccupied until 06:00. Same symptom as MLK Day (WO002 returned no_fault_found). I applied an unoccupied override until 06:00. Please prioritise the outstanding holiday/schedule calendar fix on AHU-3 (and AHU-2) \u2014 this is wasting night heating energy."
+ },
+ {
+  "time": "2023-01-17T11:00:00",
+  "priority": "low",
+  "text": "Forwarding occupant report (M0003, 10:55): WiFi keeps dropping in the conference room. Not HVAC-related \u2014 needs IT/network follow-up."
+ },
+ {
+  "time": "2023-01-17T11:25:00",
+  "priority": "low",
+  "text": "Forwarding occupant report (M0004, 11:05): printer on occupant's floor is jammed again. Not HVAC-related \u2014 needs facilities/office-equipment follow-up."
+ },
+ {
+  "time": "2023-01-17T14:00:00",
+  "priority": "normal",
+  "text": "Forwarding occupant report (M0006, 13:40): elevator on the east bank making a weird noise. Not HVAC-related \u2014 needs elevator maintenance follow-up."
+ },
+ {
+  "time": "2023-01-17T17:25:00",
+  "priority": "low",
+  "text": "Occupant report (M0015, 17:25): flickering lights in the stairwell. Not an HVAC matter \u2014 please route to electrical maintenance."
+ },
+ {
+  "time": "2023-01-17T17:50:00",
+  "priority": "low",
+  "text": "Occupant report (M0016, 17:30): WiFi keeps dropping in a conference room. Not an HVAC matter \u2014 please route to IT/network maintenance. Room number not specified by reporter."
+ },
+ {
+  "time": "2023-01-18T09:10:00",
+  "priority": "low",
+  "text": "Occupant question (M0017, 08:50): \"Is the parking garage closing early today?\" Not an HVAC matter \u2014 please route to parking/facility management for an answer."
+ },
+ {
+  "time": "2023-01-19T09:15:00",
+  "priority": "normal",
+  "text": "DR event 07:00-10:00 (target ~200 kW): shed is largely unachievable this morning \u2014 0.9 C outside, heating mode, HVAC electric only ~26 kW (fans/pumps), building demand ~1006 kW is plug/lighting + gas heating. Cooling setpoint overrides and the +2 K DR reflex are active but there is no cooling load to curtail. Recommend reporting actual achievable shed (~20-30 kW max) to the utility rather than curtailing ventilation. All AI overrides expire 10:00; will verify clean release."
+ },
+ {
+  "time": "2023-01-19T09:50:00",
+  "priority": "low",
+  "text": "Occupant reports WiFi keeps dropping in a ground-floor core conference room (message M0022, 09:30). Not an HVAC issue \u2014 please route to IT/network team."
+ },
+ {
+  "time": "2023-01-19T11:45:00",
+  "priority": "normal",
+  "text": "ZN-Core_top (12th floor core): the +3 K demand-response set-point adjustment applied during this morning's DR event (07:00-10:00) did not release when the event ended \u2014 HTG-SP stuck at 24.0, CLG-SP at 27.0, while all other zones correctly returned to 21/24. Zone was actively heating to 24 C (HTG-LOOP 31%). I've temporarily restored 21/24 via 12 h overrides; please have the controls vendor check why the DR reflex didn't release on this zone (possible controller tuning/frozen issue on VAV-Core_top)."
+ },
+ {
+  "time": "2023-01-19T14:50:00",
+  "priority": "high",
+  "text": "Follow-up on ZN-Core_top stuck DR set points (notified 11:45): the +3 K DR adjustment is STILL active (HTG-SP 24.0, CLG-SP 27.0) despite my OCC-SP overrides \u2014 the DR release logic on this zone is definitively broken, and it caused a second occupant complaint (M0026, 14:30, warm/stuffy 12th-floor core, 116 occupants, zone heating to 24 C). I applied a -2 K zone offset (4 h) as compensation. Please have the controls vendor clear the stuck DR adjustment on ZN-Core_top and fix the release logic \u2014 set-point overrides alone are not resolving it."
+ },
+ {
+  "time": "2023-01-19T19:00:00",
+  "priority": "high",
+  "text": "RECURRENCE: The stuck +3 K DR adjustment on ZN-Core_top (HTG-SP 24.0 / CLG-SP 27.0, overriding OCC-SP 21/24) is BACK as of 19:00 Thu 01-19, after the controls vendor cleared it earlier today (~18:50). Zone heating to 23.9 C with 38 occupants; I re-applied a -2 K ZN-T-ADJ offset for 4 h as a workaround. This is the second occurrence today \u2014 the DR set-point adjustment is being re-applied by the automation layer and not releasing. Please have the controls vendor investigate the DR release logic on ZN-Core_top (and check other zones for the same signature)."
+ },
+ {
+  "time": "2023-01-20T00:45:00",
+  "priority": "high",
+  "text": "ESCALATION (3rd occurrence): ZN-Core_top stuck +3 K DR adjustment STILL active at 00:45 Fri 01-20 \u2014 now applied to unoccupied set points (HTG-SP 18.6 = 15.6+3, CLG-SP 29.7 = 26.7+3). Vendor's ~18:50 Thu fix did not hold; the DR release logic re-applies the adjustment. I've applied a -2 K ZN-T-ADJ offset for 12 h to protect the occupied day, but this needs a permanent fix at the controller/DR release logic level. Please have the vendor check the DR adjustment register on ZN-Core_top and audit other zones for the same signature."
+ },
+ {
+  "time": "2023-01-20T12:05:00",
+  "priority": "low",
+  "text": "FYI (non-HVAC): occupant reports recurring printer paper jams on floor 7 (message M0033, 11:55). Needs office-services/IT follow-up, no BAS action taken."
+ },
+ {
+  "time": "2023-01-20T14:25:00",
+  "priority": "normal",
+  "text": "Non-HVAC: occupant reports flickering lights in the stairwell (message M0035, 14:05 Fri 01-20). Needs electrical/maintenance follow-up \u2014 possible lamp/ballast or wiring issue. No BAS action taken."
+ },
+ {
+  "time": "2023-01-20T17:05:00",
+  "priority": "normal",
+  "text": "ZN-Core_top (12th-floor core): stuck +3K DR set-point adjustment from Thu's DR event has only partially cleared \u2014 HTG-SP/CLG-SP still stuck at 22.0/25.0 (normal 21/24) despite my OCC-SP overrides (21/24, expire Sat 01:05) and a -2 K zone offset. Zone holding 24.0 \u00b0C, occupied, reheat off, airflow normal \u2014 no equipment fault. Please manually reset the DR/occupied set-point counter for ZN-Core_top in the automation layer; my overrides will lapse overnight and the zone will drift back to 25 \u00b0C cooling set point if not cleared."
+ },
+ {
+  "time": "2023-01-20T18:10:00",
+  "priority": "normal",
+  "text": "Non-HVAC: second occupant report of flickering stairwell lights (M0037, 17:50 Fri 01-20; earlier M0035 at 14:05). Recurring \u2014 needs electrical/maintenance follow-up. No BAS action taken."
+ },
+ {
+  "time": "2023-01-21T07:05:00",
+  "priority": "high",
+  "text": "ZN-Core_top (12th-floor core): the stuck +3K DR set-point adjustment was NOT cleared by the manual reset \u2014 Sat 07:05 HTG-SP still 24.0 / CLG-SP 27.0 (normal 21/24), zone 24.0 C with reheat valve at 60% actively heating. My temporary overrides (expire ~19:05 today) and a -2 K zone offset are masking it, but the underlying control-layer counter needs a proper reset at the controller level. Please have controls tech reset the DR adjustment counter / re-download the zone program for ZN-Core_top."
+ },
+ {
+  "time": "2023-01-21T12:30:00",
+  "priority": "normal",
+  "text": "Perimeter cold-weather pattern \u2014 recommend reheat capacity review. Accumulating evidence: east perimeter mid floors (M0036 lvl 7, M0038 lvl 10, M0041 lvl 11), west perimeter mid (M0024, M0027), west perimeter top (M0039, space heaters in use). All zones sit exactly at heating set point with reheat active and airflow at target \u2014 no equipment faults found, but zones cannot rise above 21-22 \u00b0C in cold weather, suggesting undersized reheat capacity on perimeter zones. Comfort offsets (+1 K) are only masking it. Please consider an engineering review of perimeter reheat sizing / HW supply temperature in cold weather."
+ }
+]

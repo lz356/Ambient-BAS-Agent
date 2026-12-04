@@ -43,6 +43,7 @@ class ToolContext:
         self.writes_this_inv = 0
         self.guardrail_rejections = 0
         self.current_invocation = None
+        self.test_log: list[dict] = []
 
     # ------------------------------------------------------------- helpers
     @property
@@ -229,7 +230,74 @@ def link_message_to_zone(c: ToolContext, message_id: str, category: str = "other
     return {"status": "ok"}
 
 
-IMPL = {f.__name__: f for f in (get_building_overview, get_zone_status, get_equipment_status, read_points, get_trend,
+def run_functional_test(c: ToolContext, equipment: str, test: str) -> dict:
+    """Start an active functional test; the verdict arrives as an event when the test ends (20-30 min)."""
+    return c.bench.start(c.v, c.gate, str(equipment).split("/")[0].strip(), str(test), "ai")
+
+
+def _when(x, now: dt.datetime) -> dt.datetime | None:
+    try:
+        s = str(x).strip().replace("T", " ")
+        if len(s) <= 5 and ":" in s:                  # "HH:MM" today
+            hh, mm = s.split(":")
+            return now.replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+        return dt.datetime.fromisoformat(s[:16])
+    except (TypeError, ValueError):
+        return None
+
+
+def set_occupancy_override(c: ToolContext, ahu: str, mode: str, start: str, end: str, reason: str = "") -> dict:
+    """Timed occupancy override of one AHU (or 'all'): run it occupied outside the schedule, or keep it unoccupied."""
+    now = c.t
+    a, b = _when(start, now), _when(end, now)
+    if a is None or b is None:
+        return {"status": "rejected", "why": "start/end must be 'YYYY-MM-DD HH:MM'"}
+    if b <= a or (b - a) > dt.timedelta(hours=16):
+        return {"status": "rejected", "why": "window must be positive and at most 16 h; split longer periods"}
+    if a < now - dt.timedelta(minutes=10) or a > now + dt.timedelta(hours=96):
+        return {"status": "rejected", "why": "start must be between now and 96 h ahead"}
+    if mode not in ("occupied", "unoccupied"):
+        return {"status": "rejected", "why": "mode must be 'occupied' or 'unoccupied'"}
+    ahus = ["AHU-1", "AHU-2", "AHU-3", "AHU-4"] if str(ahu).lower() == "all" else [str(ahu)]
+    if any(x not in ("AHU-1", "AHU-2", "AHU-3", "AHU-4") for x in ahus):
+        return {"status": "rejected", "why": "ahu must be AHU-1..AHU-4 or 'all'"}
+    typ = "schedule_error_always_on" if mode == "occupied" else "schedule_error_off"
+    other = "schedule_error_off" if mode == "occupied" else "schedule_error_always_on"
+    superseded = 0
+    with c.v.lock:   # a new override supersedes the operator's own earlier opposite override where the two overlap
+        for inj in list(c.v.inj.injections.values()):
+            if inj.source != "ai" or inj.type != other or inj.target not in ahus:
+                continue
+            if inj.start >= b or (inj.end is not None and inj.end <= a):
+                continue
+            superseded += 1
+            if inj.start < a:
+                tail = inj.end
+                inj.end = a
+                if tail is None or tail > b:   # the earlier override resumes after the new one
+                    c.v.inject({"type": other, "target": inj.target, "start": b.isoformat(),
+                                "end": (tail or b + dt.timedelta(hours=16)).isoformat(), "note": inj.note}, source="ai")
+            elif inj.end is not None and inj.end > b:
+                inj.start = b
+            else:
+                inj.end = inj.start            # fully covered: cancelled
+    for x in ahus:
+        c.v.inject({"type": typ, "target": x, "start": a.isoformat(), "end": b.isoformat(), "note": str(reason)[:120]},
+                   source="ai")
+        c.gate.suppress_equipment(x, b + dt.timedelta(hours=1))
+    out = {"status": "scheduled", "ahus": ahus, "mode": mode, "start": a.strftime("%a %H:%M"), "end": b.strftime("%a %H:%M")}
+    if superseded:
+        out["note"] = f"replaces your earlier {'unoccupied' if mode == 'occupied' else 'occupied'} override in this window"
+    return out
+
+
+def get_fdd_findings(c: ToolContext) -> dict:
+    cas = getattr(c, "cas", None)
+    return {"findings": (cas.findings[-10:] if cas else []),
+            "note": "Suggestions of the conventional fault classifier (trained on known fault classes); verify before acting."}
+
+
+IMPL = {f.__name__: f for f in (run_functional_test, set_occupancy_override, get_fdd_findings, get_building_overview, get_zone_status, get_equipment_status, read_points, get_trend,
                                get_anomalies, adjust_zone_setpoint, write_setpoint, release_override, create_work_order,
                                reply_to_message, notify_operator, update_case_notes, link_message_to_zone)}
 
@@ -270,6 +338,23 @@ SCHEMAS = [
 ]
 
 
+EXTRA_SCHEMAS = {
+    "run_functional_test": _fn(
+        "run_functional_test", "Run a short active test on an actuator before dispatching a technician (like a commissioning "
+        "agent). Tests: vav_damper (VAV-*), vav_reheat (VAV-*), ahu_oa_damper (AHU-*), ahu_cooling_coil (AHU-*), ahu_heating_coil "
+        "(AHU-*). Takes 20-30 min; you are woken with the verdict. Briefly disturbs the zone/AHU.",
+        {"equipment": S, "test": {"type": "string", "enum": ["vav_damper", "vav_reheat", "ahu_oa_damper", "ahu_cooling_coil",
+                                                             "ahu_heating_coil"]}}, ["equipment", "test"]),
+    "set_occupancy_override": _fn(
+        "set_occupancy_override", "Timed schedule override of an air handler (AHU-1 floor 1, AHU-2 floors 2-11, AHU-3 floor 12, "
+        "AHU-4 basement, or 'all'): mode 'occupied' runs it outside its schedule (after-hours requests), 'unoccupied' keeps it "
+        "off during scheduled hours (closures not in the BAS calendar). Window <= 16 h, start within 96 h; times 'YYYY-MM-DD HH:MM'.",
+        {"ahu": S, "mode": {"type": "string", "enum": ["occupied", "unoccupied"]}, "start": S, "end": S, "reason": S},
+        ["ahu", "mode", "start", "end", "reason"]),
+    "get_fdd_findings": _fn("get_fdd_findings", "Recent findings of the conventional fault-detection classifier.", {}),
+}
+
+
 def call(c: ToolContext, name: str, args: dict, source: str) -> str:
     if name == "finish":
         return "ok"
@@ -284,7 +369,7 @@ def call(c: ToolContext, name: str, args: dict, source: str) -> str:
     except Exception as e:  # noqa: BLE001
         res = {"error": repr(e)}
     if name in ("adjust_zone_setpoint", "write_setpoint", "release_override", "create_work_order", "reply_to_message",
-                "notify_operator", "link_message_to_zone"):
+                "notify_operator", "link_message_to_zone", "run_functional_test", "set_occupancy_override"):
         c.record(name, args, res, source)
     s = json.dumps(res, default=str)
     return s[:3500]

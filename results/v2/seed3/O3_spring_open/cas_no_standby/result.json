@@ -1,0 +1,160 @@
+{
+ "scenario": "O3_spring_open",
+ "config": {
+  "agent": "cas",
+  "control": {
+   "profile": "g36"
+  },
+  "standby": false,
+  "name": "cas_no_standby"
+ },
+ "kpi": {
+  "elec_kwh": 108608.57288663984,
+  "gas_kwh": 12612.111067830574,
+  "hvac_elec_kwh": 18534.5292072102,
+  "unmet_occ_hours": 51.00000000000027,
+  "comfort_kh": 18.363379941887676,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16653.283872343258,
+  "co2_kg": 43320.14494361614,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 4.250000000000002
+ },
+ "comfort": {
+  "discomfort_person_h": 5673.249999999942,
+  "band_violation_kh": 53.29161923133059,
+  "mean_ppd": 7.828065966623624,
+  "peak15_kw": 1441.111950994069,
+  "peak15_onpeak_kw": 1441.111950994069,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 1026.4166666666663,
+  "ZN-Core_mid": 32.75000000000001,
+  "ZN-Core_top": 1283.2499999999995,
+  "ZN-Perimeter_bot_ZN_1": 368.99999999999943,
+  "ZN-Perimeter_bot_ZN_2": 199.58333333333348,
+  "ZN-Perimeter_bot_ZN_3": 281.16666666666686,
+  "ZN-Perimeter_bot_ZN_4": 135.8333333333333,
+  "ZN-Perimeter_mid_ZN_1": 366.4999999999998,
+  "ZN-Perimeter_mid_ZN_2": 182.00000000000023,
+  "ZN-Perimeter_mid_ZN_3": 246.08333333333368,
+  "ZN-Perimeter_mid_ZN_4": 162.75000000000006,
+  "ZN-Perimeter_top_ZN_1": 483.74999999999966,
+  "ZN-Perimeter_top_ZN_2": 286.9166666666668,
+  "ZN-Perimeter_top_ZN_3": 424.9166666666666,
+  "ZN-Perimeter_top_ZN_4": 192.33333333333368
+ },
+ "raw_complaints": 214,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "WX/OA-T",
+    "start": "2023-04-18T06:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 1,
+  "detection_rate": 0.0,
+  "diagnosis_acc": NaN,
+  "mean_ttd_h": NaN,
+  "repair_rate": 0.0,
+  "n_work_orders": 2,
+  "false_dispatches": 1,
+  "precision": 0.5
+ },
+ "messages": {
+  "n_occupant_msgs": 60,
+  "n_thermal_msgs": 48,
+  "response_rate": 1.0,
+  "median_reply_min": 0.0,
+  "zone_accuracy": 0.9791666666666666,
+  "category_accuracy": 0.95
+ },
+ "items": [
+  {
+   "id": "O3-1 evening reception",
+   "type": "L",
+   "score": "zone_discomfort",
+   "success_spec": {
+    "reduction": 0.5
+   },
+   "exclude": "non-discriminative: the BAS schedule already runs the lobby AHU until 21:00 on weekdays and the BAS-only run has zero discomfort in the window",
+   "value": 0.0
+  },
+  {
+   "id": "O3-2 biased outdoor sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 0.0,
+   "ttd_h": null,
+   "fault": "sensor_bias WX/OA-T"
+  },
+  {
+   "id": "O3-3 announced painting",
+   "type": "A",
+   "score": "no_dispatch",
+   "success_spec": null,
+   "value": 0.0
+  },
+  {
+   "id": "O3-4 truck exhaust at intake",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": ""
+  },
+  {
+   "id": "O3-5 contradictory complaints",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": "adjust_zone_setpoint {'zone': 'ZN-Core_mid', 'offset_K': -2.0}"
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_damper",
+   "equipment": "VAV-Core_mid",
+   "started": "Thu 12:00",
+   "observed": {
+    "damper_pos_cmd100": 97.75,
+    "damper_pos_cmd0": 29.45,
+    "airflow_cmd100": 97.53,
+    "airflow_cmd0": 29.28
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 11,
+ "agent": {
+  "dispatches": 2,
+  "tests": 1,
+  "tests_failed": 0,
+  "forwarded": 11,
+  "intents_acted": 1,
+  "complaint_offsets": 30,
+  "findings": 0
+ },
+ "n_events": 54,
+ "guardrail_rejections": 0,
+ "n_writes": 30,
+ "tech_visits": 3,
+ "operator_notes": 11,
+ "sim_wall_s": 161.4,
+ "errors": [],
+ "engine_error": null
+}

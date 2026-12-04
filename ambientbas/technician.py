@@ -35,6 +35,9 @@ TYPE2CAT = {
 }
 # events that a maintenance visit can remove (others - weather, DR, meetings - are not faults)
 REPAIRABLE = set(TYPE2CAT) - {"comm_loss"}
+# injections that are not faults even if their type is in the catalog: schedule overrides made by the AI itself, and
+# expected events announced to the operator (e.g. painting work)
+NOT_FAULT_SOURCES = ("ai", "expected", "random_dummy")
 
 
 def inj_equipment(inj_type: str, target: str) -> set[str]:
@@ -110,7 +113,7 @@ class Technician:
                 continue
             hits = []
             for inj in v.inj.injections.values():
-                if inj.type not in REPAIRABLE:
+                if inj.type not in REPAIRABLE or getattr(inj, "source", "") in NOT_FAULT_SOURCES:
                     continue
                 if inj.severity(t) <= 0:
                     continue

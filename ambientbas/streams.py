@@ -129,8 +129,9 @@ class OperatorStream:
         self.items = []
         for i, s in enumerate(script or []):
             t = dt.datetime.fromisoformat(str(s["time"]))
-            self.items.append(Message(f"R{i+1:02d}", t, "operator", s["text"], s.get("zone"), "request",
-                                      {k: v for k, v in s.items() if k not in ("time", "text")}))
+            ch = s.get("channel", "operator")
+            self.items.append(Message(f"{'R' if ch == 'operator' else 'S'}{i+1:02d}", t, ch, s["text"], s.get("zone"),
+                                      s.get("kind", "request"), {k: v for k, v in s.items() if k not in ("time", "text")}))
         self.items.sort(key=lambda m: m.time)
         self.i = 0
 

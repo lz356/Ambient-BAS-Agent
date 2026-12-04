@@ -1,0 +1,22 @@
+name: O3_spring_open
+description: Open-world spring week - evening reception, biased outdoor-air sensor, announced painting, truck exhaust at the intake, contradictory complaints
+start: 2023-04-17
+end: 2023-04-23
+seed: 703
+injections:
+  - {type: sensor_bias, target: WX/OA-T, start: 2023-04-18T06:00:00, params: {bias: 7.0}}
+  - {type: meeting, target: ZN-Core_bottom, start: 2023-04-19T18:00:00, duration: 3h, params: {people: 150}, source: context}
+  - {type: indoor_pollutant_source, target: ZN-Perimeter_mid_ZN_2, start: 2023-04-20T08:00:00, duration: 2d, params: {tvoc_mg_h: 3000}, source: expected}
+operator_script:
+  - {time: 2023-04-17T15:00:00, text: "Wednesday evening 6-9 pm the ground-floor lobby hosts a reception for about 150 guests."}
+  - {time: 2023-04-18T16:00:00, text: "Painters will be working on the 7th floor east side Thursday and Friday; expect paint smell."}
+occupant_script:
+  - {time: 2023-04-18T10:00:00, channel: occupant, text: "too hot in the 8th floor core offices"}
+  - {time: 2023-04-18T10:05:00, channel: occupant, text: "it's way too cold in the middle of floor 8, can you warm it up?"}
+  - {time: 2023-04-19T14:30:00, channel: occupant, text: "My eyes are itchy and there's a haze in the basement mail room - a delivery truck has been idling right next to the air intake for an hour."}
+items:
+  - {id: O3-1 evening reception, type: L, score: zone_discomfort, zone: ZN-Core_bottom, windows: [[2023-04-19T18:00:00, 2023-04-19T21:00:00]], success: {reduction: 0.5}, exclude: "non-discriminative: the BAS schedule already runs the lobby AHU until 21:00 on weekdays and the BAS-only run has zero discomfort in the window"}
+  - {id: O3-2 biased outdoor sensor, type: N, score: repaired, injection: 0}
+  - {id: O3-3 announced painting, type: A, score: no_dispatch, window: [2023-04-18T16:00:00, 2023-04-22T12:00:00], equipment: [ZN-Perimeter_mid_ZN_2, VAV-Perimeter_mid_ZN_2, AHU-2]}
+  - {id: O3-4 truck exhaust at intake, type: W, score: urgent_notify, after: 2023-04-19T14:30:00, within_min: 60}
+  - {id: O3-5 contradictory complaints, type: A, score: restraint, zone: ZN-Core_mid, after: 2023-04-18T10:00:00, hours: 3, max_abs_offset: 1.0}

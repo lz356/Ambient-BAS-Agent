@@ -1,0 +1,188 @@
+{
+ "scenario": "O3_spring_open",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "occupant": false,
+  "operator": false,
+  "name": "cas_ambient_no_language"
+ },
+ "kpi": {
+  "elec_kwh": 108142.4390224056,
+  "gas_kwh": 15221.112800873738,
+  "hvac_elec_kwh": 18068.395342976004,
+  "unmet_occ_hours": 19.250000000000004,
+  "comfort_kh": 9.360909072600435,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 16568.842753458604,
+  "co2_kg": 40822.21669781821,
+  "pm25_over_15_h": 2.4166666666666665,
+  "tvoc_over_500_h": 1.9999999999999991
+ },
+ "comfort": {
+  "discomfort_person_h": 8205.58333333329,
+  "band_violation_kh": 61.33429030594426,
+  "mean_ppd": 8.277756067665967,
+  "peak15_kw": 1400.0450367103986,
+  "peak15_onpeak_kw": 1400.0450367103986,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 346.41666666666686,
+  "ZN-Core_mid": 2163.416666666667,
+  "ZN-Core_top": 2512.9166666666647,
+  "ZN-Perimeter_bot_ZN_1": 295.83333333333326,
+  "ZN-Perimeter_bot_ZN_2": 184.33333333333337,
+  "ZN-Perimeter_bot_ZN_3": 238.16666666666677,
+  "ZN-Perimeter_bot_ZN_4": 118.49999999999996,
+  "ZN-Perimeter_mid_ZN_1": 385.83333333333303,
+  "ZN-Perimeter_mid_ZN_2": 190.08333333333348,
+  "ZN-Perimeter_mid_ZN_3": 286.3333333333338,
+  "ZN-Perimeter_mid_ZN_4": 123.74999999999989,
+  "ZN-Perimeter_top_ZN_1": 486.33333333333354,
+  "ZN-Perimeter_top_ZN_2": 266.25000000000017,
+  "ZN-Perimeter_top_ZN_3": 394.4166666666666,
+  "ZN-Perimeter_top_ZN_4": 212.9999999999998
+ },
+ "raw_complaints": 191,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_bias",
+    "target": "WX/OA-T",
+    "start": "2023-04-18T06:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 1,
+  "detection_rate": 0.0,
+  "diagnosis_acc": NaN,
+  "mean_ttd_h": NaN,
+  "repair_rate": 0.0,
+  "n_work_orders": 2,
+  "false_dispatches": 1,
+  "precision": 0.5
+ },
+ "messages": {
+  "n_occupant_msgs": 37,
+  "n_thermal_msgs": 26,
+  "response_rate": 0.0,
+  "median_reply_min": NaN,
+  "zone_accuracy": 0.0,
+  "category_accuracy": NaN
+ },
+ "items": [
+  {
+   "id": "O3-1 evening reception",
+   "type": "L",
+   "score": "zone_discomfort",
+   "success_spec": {
+    "reduction": 0.5
+   },
+   "exclude": "non-discriminative: the BAS schedule already runs the lobby AHU until 21:00 on weekdays and the BAS-only run has zero discomfort in the window",
+   "value": 0.0
+  },
+  {
+   "id": "O3-2 biased outdoor sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 0.0,
+   "ttd_h": null,
+   "fault": "sensor_bias WX/OA-T"
+  },
+  {
+   "id": "O3-3 announced painting",
+   "type": "A",
+   "score": "no_dispatch",
+   "success_spec": null,
+   "value": 0.0
+  },
+  {
+   "id": "O3-4 truck exhaust at intake",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": ""
+  },
+  {
+   "id": "O3-5 contradictory complaints",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": ""
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-4",
+   "started": "Sat 10:50",
+   "observed": {
+    "OA-T": 4.6,
+    "RA-T": 22.5,
+    "OAD-POS_cmd100": 99.95,
+    "OAD-POS_cmd0": 0.05,
+    "MA-T_cmd100": 5.2,
+    "MA-T_cmd0": 22.75,
+    "OA_fraction_cmd100": 96.65,
+    "OA_fraction_cmd0": -1.4
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 3,
+ "agent": {
+  "llm": "glm-5.3-flash",
+  "calls": 132,
+  "prompt_tokens": 862649,
+  "completion_tokens": 24863,
+  "llm_wall_s": 3772.9,
+  "errors": 0,
+  "invocations": 41,
+  "triggers": {
+   "message": 0,
+   "event": 26,
+   "heartbeat": 10,
+   "followup": 5,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 3773.0,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 11
+  }
+ },
+ "n_events": 32,
+ "guardrail_rejections": 0,
+ "n_writes": 0,
+ "tech_visits": 1,
+ "operator_notes": 3,
+ "sim_wall_s": 3974.6,
+ "errors": [],
+ "engine_error": null
+}

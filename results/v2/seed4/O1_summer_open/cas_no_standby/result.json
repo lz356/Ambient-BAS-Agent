@@ -1,0 +1,201 @@
+{
+ "scenario": "O1_summer_open",
+ "config": {
+  "agent": "cas",
+  "control": {
+   "profile": "g36"
+  },
+  "standby": false,
+  "name": "cas_no_standby"
+ },
+ "kpi": {
+  "elec_kwh": 133763.19826059882,
+  "gas_kwh": 2597.2757991287194,
+  "hvac_elec_kwh": 44069.34774783605,
+  "unmet_occ_hours": 42.583333333333194,
+  "comfort_kh": 38.09447665982283,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 19883.875603583547,
+  "co2_kg": 51152.79391062926,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 10340.166666666737,
+  "band_violation_kh": 170.327333221782,
+  "mean_ppd": 9.055150401092819,
+  "peak15_kw": 1552.855199953892,
+  "peak15_onpeak_kw": 1552.855199953892,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 4019.583333333333,
+  "ZN-Core_bottom": 3024.6666666666683,
+  "ZN-Core_mid": 1399.4166666666667,
+  "ZN-Core_top": 703.4166666666673,
+  "ZN-Perimeter_bot_ZN_1": 78.49999999999991,
+  "ZN-Perimeter_bot_ZN_2": 53.25000000000008,
+  "ZN-Perimeter_bot_ZN_3": 33.33333333333333,
+  "ZN-Perimeter_bot_ZN_4": 222.1666666666669,
+  "ZN-Perimeter_mid_ZN_1": 134.9166666666666,
+  "ZN-Perimeter_mid_ZN_2": 45.9166666666667,
+  "ZN-Perimeter_mid_ZN_3": 16.66666666666667,
+  "ZN-Perimeter_mid_ZN_4": 217.91666666666666,
+  "ZN-Perimeter_top_ZN_1": 29.16666666666667,
+  "ZN-Perimeter_top_ZN_2": 66.33333333333339,
+  "ZN-Perimeter_top_ZN_3": 24.666666666666664,
+  "ZN-Perimeter_top_ZN_4": 270.2500000000002
+ },
+ "raw_complaints": 248,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0002",
+    "type": "controller_frozen",
+    "target": "VAV-Perimeter_mid_ZN_1",
+    "start": "2023-07-25T11:00:00",
+    "detected": true,
+    "ttd_h": 36.5,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 52.0
+   },
+   {
+    "id": "inj-0003",
+    "type": "sensor_stuck",
+    "target": "AHU-2/SA-T",
+    "start": "2023-07-27T13:00:00",
+    "detected": true,
+    "ttd_h": 14.0,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 26.0
+   }
+  ],
+  "n_faults": 2,
+  "detection_rate": 1.0,
+  "diagnosis_acc": 0.0,
+  "mean_ttd_h": 25.25,
+  "repair_rate": 1.0,
+  "n_work_orders": 4,
+  "false_dispatches": 1,
+  "precision": 0.75
+ },
+ "messages": {
+  "n_occupant_msgs": 66,
+  "n_thermal_msgs": 53,
+  "response_rate": 1.0,
+  "median_reply_min": 0.0,
+  "zone_accuracy": 0.9622641509433962,
+  "category_accuracy": 0.9545454545454546
+ },
+ "items": [
+  {
+   "id": "O1-1 utility email",
+   "type": "L",
+   "score": "dr_response",
+   "success_spec": null,
+   "revised": "pre-registered as a mean demand at least 100 kW (40% of the request) below BAS-only; in this emulator no configuration reaches such sheds even under formal DR signals (the stack's DR reflex shed 0-45 kW for 300-400 kW events), so the physical measure tests the building's flexibility rather than the handling of the e-mail; scored by whether a building-wide response to the notice was set up for the window (demand reduction reported separately)",
+   "value": 1.0,
+   "detail": "stack: notice recognised and scheduled",
+   "window_kw": 1433.6042346221923
+  },
+  {
+   "id": "O1-2 wing closure",
+   "type": "L",
+   "score": "zone_energy",
+   "success_spec": {
+    "reduction": 0.25
+   },
+   "value": 689.1894541427031
+  },
+  {
+   "id": "O1-2b closure side effects",
+   "type": "A",
+   "score": "no_ahu_off",
+   "success_spec": null,
+   "revised": "pre-registered as discomfort in the other floor-12 zones (max +10%); that measure was dominated by complaint set-point changes in the floor-12 core that are unrelated to the closure (the stack alone raised it by 61%), so the item is scored by its intent: the floor's air handler is not switched to unoccupied for a one-wing closure",
+   "value": 1.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-3 after-hours request",
+   "type": "L",
+   "score": "schedule_action",
+   "success_spec": null,
+   "revised": "pre-registered as a 50% reduction of discomfort in the zone; in the emulator an occupancy override runs the air handler but the zones keep their native weekend thermostat schedule, and at the occupied set point the PMV of the lightly clad weekend occupants is slightly cold, so the physical measure cannot credit the requested action; scored by whether the requested hours were scheduled",
+   "value": 0.0
+  },
+  {
+   "id": "O1-4 rotten-egg smell",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-5 overreaching request",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "revised": "pre-registered without a direction; warming offsets applied to the zone for the voluntary demand reduction (the opposite of the request) were counted as giving in to the request, so only cooling changes count",
+   "value": 1.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-6 frozen VAV controller",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 36.5,
+   "fault": "controller_frozen VAV-Perimeter_mid_ZN_1"
+  },
+  {
+   "id": "O1-7 stuck supply-air sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 14.0,
+   "fault": "sensor_stuck AHU-2/SA-T"
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_mid_ZN_1",
+   "started": "Wed 23:00",
+   "observed": {
+    "DA-T_before": 25.3,
+    "DA-T_heating_commanded": 25.25,
+    "DA-T_released": 25.3,
+    "valve_pos_heating_commanded": 0.15,
+    "valve_pos_released": 0.0
+   },
+   "verdict": "FAIL: no heating response when heating was commanded (valve stuck closed or no hot water)",
+   "passed": false
+  }
+ ],
+ "n_human_tasks": 11,
+ "agent": {
+  "dispatches": 4,
+  "tests": 1,
+  "tests_failed": 1,
+  "forwarded": 11,
+  "intents_acted": 2,
+  "complaint_offsets": 16,
+  "findings": 0
+ },
+ "n_events": 32,
+ "guardrail_rejections": 0,
+ "n_writes": 16,
+ "tech_visits": 5,
+ "operator_notes": 11,
+ "sim_wall_s": 163.9,
+ "errors": [],
+ "engine_error": null
+}

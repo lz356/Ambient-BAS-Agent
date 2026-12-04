@@ -94,8 +94,24 @@ def location_phrase(zid: str, rng: random.Random) -> str:
     return f"{_floor_words(n, rng)}, {spot}"
 
 
-def building_card(tiers: tuple[str, ...]) -> str:
-    """Static knowledge given to the LLM agent (system prompt)."""
+SITE_KNOWLEDGE_V2 = [
+    "BAS CALENDAR (honoured automatically; AHUs stay off all day, which is normal): 2023 holidays Jan 1, Jan 16 (MLK), "
+    "Feb 20 (Presidents), May 29 (Memorial), Jul 4, Sep 4 (Labor), Oct 9 (Columbus), Nov 11 (Veterans), Nov 23 (Thanksgiving), "
+    "Dec 25. Closures not in this list must be entered as schedule overrides.",
+    "AS-PROGRAMMED DETAILS (from commissioning): with no heating demand the boiler cycles and HW-ST floats well below its "
+    "set point (normal, especially in summer). A VAV reheat valve stays closed until the heating loop output exceeds its "
+    "deadband, so HTG-LOOP > 0 with RHV-POS = 0 is normal. In summer, cold complaints at normal thermostat readings are "
+    "usually drafts from cold supply air at minimum airflow; suspect a thermostat fault only if a redundant measurement "
+    "(comfort-station ZN-OPT, DA-T vs zone, neighbouring zones) disagrees with ZN-T.",
+]
+G36_NOTE = ("CONTROL SEQUENCES: the BAS runs ASHRAE Guideline 36: supply-air temperature trim-and-respond reset between 12.8 and "
+            "18.3 C, duct static pressure reset, chilled-water supply temperature reset; economizer only in occupied mode. "
+            "These resets are normal. A conventional automation layer also applies occupied-standby set points (+/-1 K) in zones "
+            "whose occupancy sensor shows nobody, and a +2 K global temperature adjustment during utility demand-response signals.")
+
+
+def building_card(tiers: tuple[str, ...], version: int = 1, g36: bool = False) -> str:
+    """Static knowledge given to the LLM agent (system prompt). Version 2 adds commissioning-level site knowledge."""
     lines = [
         "BUILDING: 12-storey large office, Chicago, 46,320 m2. Occupied schedule Mon-Fri 06:00-22:00, Sat 06:00-18:00, Sun off.",
         "ZONES (id -> location; serving VAV box is 'VAV-' + id without 'ZN-'):",
@@ -125,6 +141,12 @@ def building_card(tiers: tuple[str, ...]) -> str:
         f"INSTRUMENTATION visible to you (point tiers): {', '.join(tiers)}. Sensors can drift, be biased, stick or drop out; "
         "occupant reports are an independent 'human sensor'.",
     ]
+    if g36:
+        lines = [x.replace("Supply-air set point 12.8 C in warm weather. ", "").replace(
+            "CHW supply 6.7 C, HW supply 82.2 C all year (no reset; ", "HW supply 82.2 C (") for x in lines]
+        lines.append(G36_NOTE)
+    if version >= 2:
+        lines += SITE_KNOWLEDGE_V2
     return "\n".join(lines)
 
 

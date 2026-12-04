@@ -1,0 +1,193 @@
+{
+ "scenario": "S1_summer",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_ambient_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 138379.3493570672,
+  "gas_kwh": 1991.3287272028556,
+  "hvac_elec_kwh": 48830.74117763753,
+  "unmet_occ_hours": 11.750000000000007,
+  "comfort_kh": 6.004103849158315,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 20054.161735198035,
+  "co2_kg": 47536.84665970953,
+  "pm25_over_15_h": 38.16666666666666,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 14689.666666666712,
+  "band_violation_kh": 79.89409901639218,
+  "mean_ppd": 12.037771788507195,
+  "peak15_kw": 1518.979051812027,
+  "peak15_onpeak_kw": 1518.979051812027,
+  "dr_avg_kw": 1336.6647192948726
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 2216.0833333333335,
+  "ZN-Core_bottom": 2830.8333333333367,
+  "ZN-Core_mid": 5414.999999999996,
+  "ZN-Core_top": 1218.4166666666658,
+  "ZN-Perimeter_bot_ZN_1": 224.0000000000001,
+  "ZN-Perimeter_bot_ZN_2": 237.16666666666694,
+  "ZN-Perimeter_bot_ZN_3": 71.16666666666671,
+  "ZN-Perimeter_bot_ZN_4": 369.83333333333286,
+  "ZN-Perimeter_mid_ZN_1": 307.2499999999997,
+  "ZN-Perimeter_mid_ZN_2": 392.74999999999915,
+  "ZN-Perimeter_mid_ZN_3": 143.16666666666669,
+  "ZN-Perimeter_mid_ZN_4": 388.33333333333303,
+  "ZN-Perimeter_top_ZN_1": 235.9166666666671,
+  "ZN-Perimeter_top_ZN_2": 210.66666666666706,
+  "ZN-Perimeter_top_ZN_3": 65.66666666666671,
+  "ZN-Perimeter_top_ZN_4": 363.41666666666714
+ },
+ "raw_complaints": 304,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_drift",
+    "target": "ZN-Core_mid/ZN-T",
+    "start": "2023-07-10T08:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0002",
+    "type": "oa_damper_stuck",
+    "target": "AHU-3",
+    "start": "2023-07-11T10:00:00",
+    "detected": true,
+    "ttd_h": 98.25,
+    "category_ok": true,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0003",
+    "type": "reheat_valve_stuck_open",
+    "target": "VAV-Perimeter_bot_ZN_2",
+    "start": "2023-07-12T09:00:00",
+    "detected": true,
+    "ttd_h": 1.5833333333333333,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 5.583333333333333
+   }
+  ],
+  "n_faults": 3,
+  "detection_rate": 0.6666666666666666,
+  "diagnosis_acc": 1.0,
+  "mean_ttd_h": 49.916666666666664,
+  "repair_rate": 0.3333333333333333,
+  "n_work_orders": 3,
+  "false_dispatches": 1,
+  "precision": 0.6666666666666666
+ },
+ "messages": {
+  "n_occupant_msgs": 67,
+  "n_thermal_msgs": 55,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.9090909090909091,
+  "category_accuracy": 0.9850746268656716
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_bot_ZN_2",
+   "started": "Wed 10:05",
+   "observed": {
+    "DA-T_before": 21.0,
+    "DA-T_heating_commanded": 21.65,
+    "DA-T_released": 20.7,
+    "valve_pos_heating_commanded": 54.8,
+    "valve_pos_released": 100.0
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_cooling_coil",
+   "equipment": "AHU-2",
+   "started": "Wed 13:55",
+   "observed": {
+    "SA-T_before": 12.9,
+    "SA-T_test": 12.85,
+    "SA-T-SP_test": 10.0,
+    "valve_pos_test": 97.7
+   },
+   "verdict": "FAIL: supply air does not cool when commanded (cooling valve, coil or chilled-water supply)",
+   "passed": false
+  },
+  {
+   "test": "FT003",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-3",
+   "started": "Sat 11:45",
+   "observed": {
+    "OA-T": 30.3,
+    "RA-T": 24.5,
+    "OAD-POS_cmd100": 99.9,
+    "OAD-POS_cmd0": 100.0,
+    "MA-T_cmd100": 30.15,
+    "MA-T_cmd0": 30.6
+   },
+   "verdict": "FAIL: outdoor-air damper does not follow the command (feedback 99.9% vs 100.0%)",
+   "passed": false
+  }
+ ],
+ "n_human_tasks": 10,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 307,
+  "prompt_tokens": 3245999,
+  "completion_tokens": 111692,
+  "llm_wall_s": 7154.4,
+  "errors": 0,
+  "invocations": 78,
+  "triggers": {
+   "message": 44,
+   "event": 19,
+   "heartbeat": 10,
+   "followup": 5,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 7154.8,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 1
+  }
+ },
+ "n_events": 21,
+ "guardrail_rejections": 15,
+ "n_writes": 83,
+ "tech_visits": 2,
+ "operator_notes": 10,
+ "sim_wall_s": 7914.4,
+ "errors": [],
+ "engine_error": null
+}

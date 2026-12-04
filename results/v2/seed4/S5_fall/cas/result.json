@@ -1,0 +1,179 @@
+{
+ "scenario": "S5_fall",
+ "config": {
+  "agent": "cas",
+  "control": {
+   "profile": "g36"
+  },
+  "name": "cas"
+ },
+ "kpi": {
+  "elec_kwh": 93988.18755263828,
+  "gas_kwh": 6523.127733287642,
+  "hvac_elec_kwh": 11978.416791346226,
+  "unmet_occ_hours": 22.916666666666668,
+  "comfort_kh": 7.109551842964837,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 13846.427083263983,
+  "co2_kg": 37508.00984576676,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 1.0833333333333333
+ },
+ "comfort": {
+  "discomfort_person_h": 1068.416666666668,
+  "band_violation_kh": 12.436730232910692,
+  "mean_ppd": 6.613412144321891,
+  "peak15_kw": 1178.6181002272403,
+  "peak15_onpeak_kw": 1178.6181002272403,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 530.7499999999999,
+  "ZN-Core_mid": 27.5,
+  "ZN-Core_top": 0.0,
+  "ZN-Perimeter_bot_ZN_1": 104.00000000000001,
+  "ZN-Perimeter_bot_ZN_2": 32.0,
+  "ZN-Perimeter_bot_ZN_3": 3.1666666666666665,
+  "ZN-Perimeter_bot_ZN_4": 17.749999999999996,
+  "ZN-Perimeter_mid_ZN_1": 108.83333333333339,
+  "ZN-Perimeter_mid_ZN_2": 22.16666666666666,
+  "ZN-Perimeter_mid_ZN_3": 12.0,
+  "ZN-Perimeter_mid_ZN_4": 12.499999999999998,
+  "ZN-Perimeter_top_ZN_1": 36.24999999999999,
+  "ZN-Perimeter_top_ZN_2": 0.25,
+  "ZN-Perimeter_top_ZN_3": 96.58333333333331,
+  "ZN-Perimeter_top_ZN_4": 64.66666666666671
+ },
+ "raw_complaints": 145,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "pid_mistuning",
+    "target": "VAV-Core_mid",
+    "start": "2023-10-09T09:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0002",
+    "type": "sat_reset_disabled",
+    "target": "AHU-3",
+    "start": "2023-10-10T06:00:00",
+    "detected": true,
+    "ttd_h": 87.5,
+    "category_ok": false,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0003",
+    "type": "sensor_drift",
+    "target": "ZN-Perimeter_top_ZN_2/ZN-T",
+    "start": "2023-10-11T06:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "schedule_error_always_on",
+    "target": "AHU-1",
+    "start": "2023-10-13T18:00:00",
+    "detected": true,
+    "ttd_h": 8.0,
+    "category_ok": true,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 4,
+  "detection_rate": 0.5,
+  "diagnosis_acc": 0.5,
+  "mean_ttd_h": 47.75,
+  "repair_rate": 0.0,
+  "n_work_orders": 6,
+  "false_dispatches": 4,
+  "precision": 0.3333333333333333
+ },
+ "messages": {
+  "n_occupant_msgs": 34,
+  "n_thermal_msgs": 29,
+  "response_rate": 1.0,
+  "median_reply_min": 0.0,
+  "zone_accuracy": 0.9310344827586207,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_damper",
+   "equipment": "VAV-Core_mid",
+   "started": "Thu 11:00",
+   "observed": {
+    "damper_pos_cmd100": 97.4,
+    "damper_pos_cmd0": 29.25,
+    "airflow_cmd100": 100.63,
+    "airflow_cmd0": 30.25
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-3",
+   "started": "Fri 21:00",
+   "observed": {
+    "OA-T": 8.6,
+    "RA-T": 21.4,
+    "OAD-POS_cmd100": 0.1,
+    "OAD-POS_cmd0": 0.0,
+    "MA-T_cmd100": 20.6,
+    "MA-T_cmd0": 20.4
+   },
+   "verdict": "FAIL: outdoor-air damper does not follow the command (feedback 0.1% vs 0.0%)",
+   "passed": false
+  },
+  {
+   "test": "FT003",
+   "kind": "vav_damper",
+   "equipment": "VAV-Core_bottom",
+   "started": "Sat 09:00",
+   "observed": {
+    "damper_pos_cmd100": 98.0,
+    "damper_pos_cmd0": 29.5,
+    "airflow_cmd100": 9.23,
+    "airflow_cmd0": 2.79
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 6,
+ "agent": {
+  "dispatches": 6,
+  "tests": 3,
+  "tests_failed": 1,
+  "forwarded": 6,
+  "intents_acted": 0,
+  "complaint_offsets": 19,
+  "findings": 0
+ },
+ "n_events": 86,
+ "guardrail_rejections": 0,
+ "n_writes": 19,
+ "tech_visits": 4,
+ "operator_notes": 6,
+ "sim_wall_s": 171.7,
+ "errors": [],
+ "engine_error": null
+}

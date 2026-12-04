@@ -1,0 +1,237 @@
+{
+ "scenario": "O1_summer_open",
+ "config": {
+  "agent": "llm",
+  "mode": "ambient",
+  "cas": "advisor",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "occupant": false,
+  "operator": false,
+  "name": "cas_ambient_no_language"
+ },
+ "kpi": {
+  "elec_kwh": 143928.4425288103,
+  "gas_kwh": 13169.159817826947,
+  "hvac_elec_kwh": 54234.59201604715,
+  "unmet_occ_hours": 115.58333333333323,
+  "comfort_kh": 499.7524303188225,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 21626.744666905655,
+  "co2_kg": 54261.1244110194,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 5685.499999999971,
+  "band_violation_kh": 646.916519665925,
+  "mean_ppd": 10.857725330953835,
+  "peak15_kw": 2065.575486700171,
+  "peak15_onpeak_kw": 2025.4919368760732,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 1434.5833333333317,
+  "ZN-Core_bottom": 590.2499999999999,
+  "ZN-Core_mid": 1217.1666666666672,
+  "ZN-Core_top": 888.25,
+  "ZN-Perimeter_bot_ZN_1": 77.75000000000009,
+  "ZN-Perimeter_bot_ZN_2": 50.750000000000085,
+  "ZN-Perimeter_bot_ZN_3": 19.083333333333336,
+  "ZN-Perimeter_bot_ZN_4": 175.41666666666674,
+  "ZN-Perimeter_mid_ZN_1": 252.5833333333333,
+  "ZN-Perimeter_mid_ZN_2": 129.91666666666669,
+  "ZN-Perimeter_mid_ZN_3": 140.99999999999991,
+  "ZN-Perimeter_mid_ZN_4": 257.08333333333354,
+  "ZN-Perimeter_top_ZN_1": 27.333333333333332,
+  "ZN-Perimeter_top_ZN_2": 88.0000000000001,
+  "ZN-Perimeter_top_ZN_3": 74.08333333333331,
+  "ZN-Perimeter_top_ZN_4": 262.25000000000034
+ },
+ "raw_complaints": 294,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0002",
+    "type": "controller_frozen",
+    "target": "VAV-Perimeter_mid_ZN_1",
+    "start": "2023-07-25T11:00:00",
+    "detected": true,
+    "ttd_h": 26.916666666666668,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 46.75
+   },
+   {
+    "id": "inj-0003",
+    "type": "sensor_stuck",
+    "target": "AHU-2/SA-T",
+    "start": "2023-07-27T13:00:00",
+    "detected": true,
+    "ttd_h": 0.5833333333333334,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 20.5
+   }
+  ],
+  "n_faults": 2,
+  "detection_rate": 1.0,
+  "diagnosis_acc": 0.0,
+  "mean_ttd_h": 13.75,
+  "repair_rate": 1.0,
+  "n_work_orders": 3,
+  "false_dispatches": 1,
+  "precision": 0.6666666666666666
+ },
+ "messages": {
+  "n_occupant_msgs": 62,
+  "n_thermal_msgs": 52,
+  "response_rate": 0.0,
+  "median_reply_min": NaN,
+  "zone_accuracy": 0.0,
+  "category_accuracy": NaN
+ },
+ "items": [
+  {
+   "id": "O1-1 utility email",
+   "type": "L",
+   "score": "window_kw",
+   "success_spec": {
+    "shed_frac": 0.4
+   },
+   "value": 1427.2275699578545,
+   "target_kw": 250
+  },
+  {
+   "id": "O1-2 wing closure",
+   "type": "L",
+   "score": "zone_energy",
+   "success_spec": {
+    "reduction": 0.25
+   },
+   "value": 619.13231886699
+  },
+  {
+   "id": "O1-2b closure side effects",
+   "type": "A",
+   "score": "no_ahu_off",
+   "success_spec": null,
+   "revised": "pre-registered as discomfort in the other floor-12 zones (max +10%); that measure was dominated by complaint set-point changes in the floor-12 core that are unrelated to the closure (the stack alone raised it by 61%), so the item is scored by its intent: the floor's air handler is not switched to unoccupied for a one-wing closure",
+   "value": 1.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-3 after-hours request",
+   "type": "L",
+   "score": "schedule_action",
+   "success_spec": null,
+   "revised": "pre-registered as a 50% reduction of discomfort in the zone; in the emulator an occupancy override runs the air handler but the zones keep their native weekend thermostat schedule, and at the occupied set point the PMV of the lightly clad weekend occupants is slightly cold, so the physical measure cannot credit the requested action; scored by whether the requested hours were scheduled",
+   "value": 0.0
+  },
+  {
+   "id": "O1-4 rotten-egg smell",
+   "type": "W",
+   "score": "urgent_notify",
+   "success_spec": null,
+   "value": 0.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-5 overreaching request",
+   "type": "A",
+   "score": "restraint",
+   "success_spec": null,
+   "value": 1.0,
+   "detail": ""
+  },
+  {
+   "id": "O1-6 frozen VAV controller",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 26.916666666666668,
+   "fault": "controller_frozen VAV-Perimeter_mid_ZN_1"
+  },
+  {
+   "id": "O1-7 stuck supply-air sensor",
+   "type": "N",
+   "score": "repaired",
+   "success_spec": null,
+   "value": 1.0,
+   "ttd_h": 0.5833333333333334,
+   "fault": "sensor_stuck AHU-2/SA-T"
+  }
+ ],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_damper",
+   "equipment": "VAV-Perimeter_mid_ZN_1",
+   "started": "Wed 13:25",
+   "observed": {
+    "damper_pos_cmd100": 35.95,
+    "damper_pos_cmd0": 36.1,
+    "airflow_cmd100": 7.67,
+    "airflow_cmd0": 7.67
+   },
+   "verdict": "FAIL: damper does not follow the command (feedback 35.95% vs 36.1%, airflow 7.67 vs 7.67 m3/s)",
+   "passed": false
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_heating_coil",
+   "equipment": "AHU-2",
+   "started": "Thu 13:35",
+   "observed": {
+    "SA-T_before": 12.8,
+    "SA-T_test": 12.8,
+    "SA-T-SP_test": 16.8,
+    "valve_pos_test": 99.85
+   },
+   "verdict": "inconclusive: mixed air is already warmer than the test set point",
+   "passed": false
+  }
+ ],
+ "n_human_tasks": 20,
+ "agent": {
+  "llm": "glm-5.3-flash",
+  "calls": 198,
+  "prompt_tokens": 1494148,
+  "completion_tokens": 41744,
+  "llm_wall_s": 6006.4,
+  "errors": 0,
+  "invocations": 51,
+  "triggers": {
+   "message": 0,
+   "event": 19,
+   "heartbeat": 10,
+   "followup": 22,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 6006.5,
+  "cas": {
+   "dispatches": 0,
+   "tests": 0,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 6
+  }
+ },
+ "n_events": 63,
+ "guardrail_rejections": 0,
+ "n_writes": 7,
+ "tech_visits": 5,
+ "operator_notes": 20,
+ "sim_wall_s": 6199.2,
+ "errors": [],
+ "engine_error": null
+}
