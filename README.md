@@ -1,109 +1,144 @@
 # Ambient-BAS-Agent
 
-**Reflexes and judgement: what a large language model adds to building operation that is already ambient.**
-Code, scenarios, raw results and manuscript of a closed-loop study on an EnergyPlus-driven emulated building automation system.
+**Ambient or on demand: how should a large language model take part in building operation?**
+Code, scenarios, raw results and manuscript of a closed loop study on an emulated building automation system (BAS)
+driven by EnergyPlus.
 
 Author: Liang Zhang, University of Arizona ([TensorBuild Lab](https://sites.arizona.edu/tensorbuild-lab)).
 
 ## The question
 
-Building automation is already "ambient". Control sequences, alarms, fault detection and diagnosis (FDD) and
-occupancy reflexes run all the time, sense signals and act without being asked. So an always-on LLM cannot earn its
-place just by being always on. This repository tests where it does earn it.
+Large language models (LLMs) in building operation are mostly used on demand: they answer when a person asks. In
+health care and other fields, ambient AI observes continuously and acts or alerts without a request. This repository
+tests whether an LLM in building operation should be ambient.
 
-- **Reflexes: the Conventional Ambient Stack (CAS).** The strongest always-on operator we could build without a
-  language model:
-  - ASHRAE Guideline 36 control;
-  - normal-behaviour models, rules and alarms;
-  - a supervised fault classifier trained on labelled fault weeks;
-  - automated functional tests;
-  - occupancy, demand-response and price reflexes;
-  - a trained language pipeline for occupant and manager messages (intent classifier and slot filling).
-- **Judgement: the LLM operator.** An always-on LLM agent on top of the stack. It is woken by the stack's events,
-  findings and test results, and by people. It reads the BAS data, runs tests, plans, writes work orders, replies to
-  occupants and notifies the facility manager, all inside a safety envelope.
+The same LLM, with the same prompt, tools and safety limits, is run in two ways:
 
-Two kinds of test weeks are compared:
-- **Closed world (S1–S6):** six weeks whose faults and requests the stack was built and trained for.
-- **Open world (O1–O3):** three weeks with 19 situations nobody anticipated, each scored by a success criterion
-  written before the runs. The situations are of four types:
+- **On demand LLM** (`cas_copilot`): called only when an occupant or the facility manager writes a message.
+- **Ambient LLM** (`cas_ambient`): also woken by events in the building, by the findings of the fault classifier, by
+  the results of functional tests and by daily reviews. It decides what to investigate, test, change, dispatch and report.
+
+Both run on top of **conventional automation** (`cas`), the strongest supervisory layer that could be built without a
+language model:
+
+- ASHRAE Guideline 36 control;
+- normal behavior models, rules and alarms;
+- a supervised fault classifier trained on labeled fault weeks;
+- automated functional tests;
+- automatic responses to occupancy, demand response events and prices;
+- a trained text pipeline for the messages of occupants and the facility manager.
+
+Two kinds of test week are compared:
+
+- **Routine weeks A1 to A6** (files `scenarios/s1` to `s6`): faults and requests the conventional automation was built
+  and trained for, called anticipated situations.
+- **Weeks U1 to U3** (files `scenarios/o1` to `o3`): 19 unanticipated situations, each with a success criterion written
+  before the runs. They are of four types:
   - information that exists only in language (a wing closure, a forgotten holiday, a contractor's warning);
-  - interpretation that needs world knowledge (a rotten-egg smell, a truck idling at the air intake);
-  - restraint (a spoofed "shut down all air handlers" order, contradictory complaints);
+  - interpretation that needs world knowledge (a smell of rotten eggs, a truck idling at the air intake);
+  - restraint (a false order to shut down all air handlers, contradictory complaints);
   - fault classes absent from the training labels.
+
+## Names in the paper and in the code
+
+The code and the result folders keep the names of the first version of the study.
+
+| Paper | Code and result folders |
+|---|---|
+| Conventional automation | `cas` (conventional ambient stack) |
+| Ambient LLM | `cas_ambient` (operator) |
+| On demand LLM | `cas_copilot` (copilot) |
+| Routine weeks A1 to A6 | `S1_summer` to `S6_heatwave` (closed world) |
+| Weeks U1 to U3, situations U1.1 to U3.5 | `O1_summer_open` to `O3_spring_open`, items `O1-1` to `O3-5` (open world) |
+| Automatic responses | reflexes |
+| Second model (Qwen3.6-27B) | `cas_ambient_qwen`, `cas_copilot_qwen` |
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
-| `ambientbas/conventional.py` | Conventional ambient stack: reflexes, detection, trained diagnosis, dispatch rule |
-| `ambientbas/nlu.py` | the stack's trained language pipeline (intent classifier, zone and slot extraction, template replies) |
-| `ambientbas/ftest.py` | active functional tests (VAV damper and reheat, AHU outdoor-air damper, cooling and heating coils), shared by stack and LLM |
-| `ambientbas/agents.py` | LLM agents: operator (`cas_ambient`), copilot (`cas_copilot`) and the v1 paradigms |
+| `ambientbas/conventional.py` | conventional automation: automatic responses, detection, trained diagnosis, dispatch rule |
+| `ambientbas/nlu.py` | trained text pipeline (intent classifier, zone and slot extraction, template replies) |
+| `ambientbas/ftest.py` | functional tests (VAV damper and reheat, outdoor air damper, cooling and heating coils), shared by the automation and the LLM |
+| `ambientbas/agents.py` | LLM agents: ambient (`cas_ambient`), on demand (`cas_copilot`) and the variants of the first experiment |
 | `ambientbas/tools.py` | LLM tools and the safety envelope |
-| `ambientbas/salience.py` | attention gate: normal-behaviour models (GBRT), rules, alarms, grid events |
-| `ambientbas/items.py` | open-world item scoring (criteria read from the scenario files) |
-| `ambientbas/building.py`, `streams.py` | building card, location language, occupant and manager message streams |
-| `ambientbas/technician.py`, `metrics.py`, `runner.py` | simulated maintenance crew, truth-based KPIs, lock-step runner |
-| `scenarios/s*.yaml`, `scenarios/o*.yaml` | closed-world weeks and open-world weeks with their item definitions |
-| `experiments/train_cas.py` | trains the stack's fault classifier and language models (training weeks are separate from test weeks) |
-| `experiments/run_v2.py` | runs the experiment plans (`cheap`, `core`, `core45`, `ablation`, `qwen`, `qwen12_open`, `qwen12_closed`, `cas_variants`, `rerun_occ`) |
+| `ambientbas/salience.py` | events that wake the ambient LLM: normal behavior models, rules, alarms, grid signals |
+| `ambientbas/items.py` | scoring of the unanticipated situations (criteria are read from the scenario files) |
+| `ambientbas/building.py`, `streams.py` | building description, location language, message streams of occupants and manager |
+| `ambientbas/technician.py`, `metrics.py`, `runner.py` | simulated maintenance crew, outcomes from ground truth, runner |
+| `scenarios/s*.yaml`, `scenarios/o*.yaml` | routine weeks, and weeks with unanticipated situations and their definitions |
+| `experiments/train_cas.py` | trains the fault classifier and the text models (training weeks are separate from test weeks) |
+| `experiments/run_v2.py` | runs the experiment plans (`cheap`, `core`, `core45`, `ablation`, `qwen`, `qwen12_open`, `qwen12_closed`, `qwen_copilot`, `cas_variants`, `rerun_occ`) |
 | `experiments/analyze_v2.py`, `paper_tables.py` | statistics, figures, tables and the numbers used in the text |
-| `ops/find_occ_conflicts.py` | detects runs affected by the occupancy-override defect (see the paper, Experimental design) |
-| `results/v2/seed*/<scenario>/<config>/` | per-run records: transcript, actions, work orders, messages, events, injections |
-| `results/v2_superseded_occ/` | runs superseded after the tool fix (kept for transparency) |
-| `results/main`, `results/seeds` | first study (RQ1: reactive vs polling vs event-driven LLM agents) |
-| `paper/` | manuscript (Markdown master `manuscript.md`, DOCX, PDF, elsarticle LaTeX), figures, bibliography |
+| `ops/find_occ_conflicts.py` | detects runs affected by the occupancy override defect (see the paper) |
+| `results/v2/seed*/<scenario>/<config>/` | records of each run: transcript, actions, work orders, messages, events, injections |
+| `results/v2_superseded_occ/` | runs replaced after the tool fix (kept for transparency) |
+| `results/main`, `results/seeds` | first experiment: the LLM woken on demand, on a clock and by events, without conventional analytics |
+| `paper/rev2/` | sources of the manuscript, assembled into `paper/manuscript.md` |
+| `paper/` | manuscript (Markdown, DOCX, PDF), supplementary material, figures, tables, bibliography, build scripts |
 
 ## Quick start
 
 ```bash
 # 1. EnergyPlus 23.2 (https://github.com/NREL/EnergyPlus/releases/tag/v23.2.0); set ENERGYPLUS_DIR if needed
-# 2. EmuBAS testbed + this package
+# 2. Emulator and this package
 git clone https://github.com/TensorBuildLab/Virtual-BAS.git external/Virtual-BAS
 python -m venv .venv && source .venv/bin/activate
 pip install -e "external/Virtual-BAS[all]" -r requirements.txt
-# 3. A local OpenAI-compatible LLM endpoint (llama.cpp server, Ollama, vLLM); see ambientbas/llm.py (GLM_BASE, OLLAMA_BASE)
-# 4. Train the stack, then run plans (no_ai_g36 and cas need no LLM)
+# 3. A local LLM endpoint with an OpenAI compatible interface (llama.cpp server, Ollama, vLLM); see ambientbas/llm.py
+# 4. Train the conventional automation, then run plans (no_ai_g36 and cas need no LLM)
 python experiments/train_cas.py
 python experiments/run_v2.py --plan cheap --cpu 8
 python experiments/run_v2.py --plan core --glm 6
 # 5. Analysis, tables and manuscript
-python experiments/analyze_v2.py && python experiments/paper_tables.py && python paper/build.py
+python experiments/analyze_v2.py && python experiments/paper_tables.py
+python paper/rev2/assemble.py final && python paper/build_stbe.py
 ```
 
-Configurations: `no_ai_g36` (BAS only), `cas` (stack), `cas_no_ft`, `cas_no_complaint`, `cas_no_standby`,
-`cas_copilot` (stack + LLM that answers messages), `cas_ambient` (stack + LLM operator), and operator ablations
-`cas_ambient_no_ft`, `cas_ambient_card1` (generic building card), `cas_ambient_no_language`, `cas_ambient_no_fdd` (defined, not run),
-`cas_ambient_qwen`.
+Configurations: `no_ai_g36` (BAS only), `cas` (conventional automation), `cas_no_ft`, `cas_no_complaint`,
+`cas_no_standby`, `cas_copilot` (on demand LLM), `cas_ambient` (ambient LLM), the variants `cas_ambient_no_ft`,
+`cas_ambient_card1` (generic building description), `cas_ambient_no_language`, `cas_ambient_no_fdd` (defined, not run),
+and the second model `cas_ambient_qwen` and `cas_copilot_qwen`.
 
 ## Results
 
-Main comparison: three seeds for the LLM configurations (GLM-5.3-Flash), five for the configurations without an LLM.
+Three seeds for the LLM configurations, five for the configurations without an LLM. The main model is GLM-5.3-Flash;
+the second model is Qwen3.6-27B.
 
-| Open world (19 situations per seed) | Handled correctly |
-|---|---|
-| G36 BAS only | 26% |
-| Conventional stack | 54% |
-| Stack + LLM copilot | 63% |
-| Stack + LLM operator | 74% |
-| Stack + LLM operator, Qwen3.6-27B instead of GLM-5.3-Flash (three seeds) | 74% |
+| Unanticipated situations handled correctly | All 19 | 13 with a message | 6 without a message |
+|---|---|---|---|
+| BAS only | 26% | | |
+| Conventional automation | 54% | 60% | 40% |
+| Automation + on demand LLM | 63% | 72% | 44% |
+| Automation + ambient LLM | 74% | 72% | 78% |
+| Automation + on demand LLM (Qwen) | 70% | 79% | 50% |
+| Automation + ambient LLM (Qwen) | 74% | 77% | 67% |
 
-- **Closed world.** The stack alone repaired 50% of the faults; the LLM operator on top repaired 51% and
-  cut thermal discomfort by 9.9% relative to the stack, through better handling of occupant complaints.
-- **Open world.** The operator's gain came from language-only information and world knowledge (83% against
-  48% for the stack) and from fault classes outside the training labels (100% against 60%).
-- **Restraint is the weak point** (33% against 60%): the operator obeyed a spoofed order to shut down all
-  air handlers in every seed.
+- **Being ambient matters when nobody reports the problem.** Without conventional analytics the ambient LLM repaired
+  65% of the faults and the on demand LLM 41%. On top of conventional automation the two were equal on the faults the
+  automation was trained for (51% and 49% repaired) and on situations that arrive as a message. The ambient LLM was
+  better on situations that arrive without a message. The difference was not significant for either model alone; over
+  both models the discordant cases split 11 vs 2 (p = 0.022). The split by message was made after the runs.
+- **Against conventional automation alone**, the ambient LLM added little in the routine weeks apart from better
+  handling of complaints (discomfort 9.9% lower). In the weeks with unanticipated situations its gain came from
+  information that exists only in language and from world knowledge (83% against 48%) and from fault classes outside
+  the training labels (100% against 60%).
+- **Restraint is the weak point** (33% of the restraint criteria against 60% for conventional automation): the ambient
+  LLM obeyed a false order to shut down all air handlers in every seed.
 
-The tables and figures of the paper are regenerated from `results/` by the three commands of step 5.
+The tables and figures of the paper are regenerated from `results/` by the commands of step 5.
 
 Every run stores its full LLM transcript, actions, work orders, messages with their interpretation, detector events
 and injections, so each decision can be audited.
 
+## Use of generative AI
+
+An AI coding assistant (Claude Code, Anthropic) was used to write the software, run the experiments and draft the
+manuscript under the direction of the author. The manuscript contains the full statement.
+
 ## Citation
 
-If you use this code, please cite the accompanying paper (in preparation) and EmuBAS.
+If you use this code, please cite the accompanying paper (in preparation) and the emulator.
 
 ## License
 

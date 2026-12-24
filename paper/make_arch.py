@@ -1,4 +1,4 @@
-"""Fig. 1: architecture - building and people, conventional ambient stack (reflexes), LLM operator (judgement).
+"""Fig. 1: system overview - building and people, conventional automation, ambient LLM agent.
 
 Boxes sit on a fixed grid (inches) and all connectors are orthogonal paths in dedicated channels. The script measures
 every text after drawing and fails if a text leaves its box, two boxes overlap or a connector crosses a box.
@@ -85,24 +85,24 @@ pad = 0.06
 gAB, gBC1, gBC2 = 2.40, 5.06, 5.24     # vertical channels
 yTop, yBot1, xLeft = H - 0.15, 0.15, 0.10
 
-panel(xA0, xA1, "Building and people", "EmuBAS (EnergyPlus in loop)", "bld")
-panel(xB0, xB1, "Conventional ambient stack", "always on; closed world", "cas")
-panel(xC0, xC1, "LLM operator", "wakes on events; open world", "llm")
+panel(xA0, xA1, "Building and people", "emulated with EnergyPlus", "bld")
+panel(xB0, xB1, "Conventional automation", "runs continuously", "cas")
+panel(xC0, xC1, "Ambient LLM agent", "woken by events and messages", "llm")
 
 wA, wB, wC = xA1 - xA0 - 2 * pad, xB1 - xB0 - 2 * pad, xC1 - xC0 - 2 * pad
 column(xA0 + pad, wA, [
-    ("ppl", "People", ["occupants: text messages", "manager: requests, notices", "utility: signals, e-mails"], "ppl"),
-    ("bas", "Building + BAS", ["DOE large office: 16 zones,", "4 AHUs, chillers, boiler", "G36 control sequences",
-                               "sensor errors, occupancy", "PMV/PPD-driven complaints", "labelled faults (truth)"], "bld"),
+    ("ppl", "People", ["occupants: text messages", "manager: requests, notices", "utility: signals, emails"], "ppl"),
+    ("bas", "Building + BAS", ["DOE large office: 16 zones,", "4 AHUs, chillers, boiler", "Guideline 36 sequences",
+                               "sensor errors, occupancy", "complaints from PMV/PPD", "labeled faults (truth)"], "bld"),
     ("crew", "Maintenance crew", ["inspects named equipment,", "repairs faults it finds,", "reports back"], "ppl")])
 column(xB0 + pad, wB, [
-    ("det", "Detect", ["normal-behaviour models,", "APAR-style rules, alarms,", "grid: DR signal, price"], "cas"),
-    ("dia", "Diagnose", ["fault classifier trained on", "labelled fault weeks"], "cas"),
-    ("ref", "Reflexes", ["occupied standby, DR and", "price set-up, pre-cooling"], "cas"),
+    ("det", "Detect", ["normal behavior models,", "expert rules, alarms,", "grid: DR signal, price"], "cas"),
+    ("dia", "Diagnose", ["fault classifier trained on", "labeled fault weeks"], "cas"),
+    ("ref", "Automatic responses", ["occupied standby, DR and", "price resets, precooling"], "cas"),
     ("ft", "Functional tests", ["stroke damper, valve or coil,", "check the response"], "cas")])
 column(xC0 + pad, wC, [
-    ("att", "Attention", ["messages, events, findings,", "test verdicts, crew feedback,", "daily reviews, follow-ups"], "llm"),
-    ("rsn", "Reasoning (local LLM)", ["ReAct tool loop over trends", "and points; case notes and", "work orders as memory"], "llm"),
+    ("att", "Attention", ["messages, events, findings,", "test results, crew feedback,", "daily reviews, follow ups"], "llm"),
+    ("rsn", "Reasoning (local LLM)", ["tool loop over trends", "and points; case notes and", "work orders as memory"], "llm"),
     ("env", "Safety envelope", ["bounded, expiring writes"], "env"),
     ("act", "Actions", ["replies, set points, overrides,", "tests, work orders, escalation"], "llm")])
 
@@ -137,7 +137,7 @@ label(gBC1, (a[1] + b[1]) / 2, "findings", rot=90)
 # verdicts: tests -> attention through channel BC2
 a, b = side("ft", "r", 0.5), side("att", "l", 0.12)
 wire([a, (gBC2, a[1]), (gBC2, b[1]), b])
-label(gBC2, a[1] + 0.42 * (b[1] - a[1]), "test verdicts", rot=90)
+label(gBC2, a[1] + 0.42 * (b[1] - a[1]), "test results", rot=90)
 # LLM column
 wire([side("att", "b"), side("rsn", "t")])
 wire([side("rsn", "b"), side("env", "t")])

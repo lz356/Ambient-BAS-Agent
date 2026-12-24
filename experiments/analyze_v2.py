@@ -21,17 +21,40 @@ RNG = np.random.default_rng(7)
 CLOSED = ["S1_summer", "S2_summer", "S3_spring", "S4_winter", "S5_fall", "S6_heatwave"]
 OPEN = ["O1_summer_open", "O2_winter_open", "O3_spring_open"]
 V2_CFG = ["no_ai_g36", "cas_no_ft", "cas", "cas_copilot", "cas_ambient"]
-LABEL = {"no_ai_g36": "G36 BAS only", "cas_no_ft": "Conv. stack, no tests", "cas": "Conventional stack",
-         "cas_copilot": "Stack + LLM copilot", "cas_ambient": "Stack + LLM operator",
+LABEL = {"no_ai_g36": "BAS only", "cas_no_ft": "Automation, no tests", "cas": "Conventional automation",
+         "cas_copilot": "On demand LLM", "cas_ambient": "Ambient LLM",
+         "cas_copilot_qwen": "On demand LLM (Qwen)",
          "cas_ambient_no_ft": "no functional tests", "cas_ambient_card1": "no site knowledge",
          "cas_ambient_no_language": "no language input", "cas_ambient_no_fdd": "no fault classifier",
-         "cas_ambient_qwen": "Qwen3.6-27B instead of GLM",
-         "no_ai": "BAS only", "rule_based": "Legacy rules", "reactive": "Reactive LLM", "polling": "Polling LLM",
+         "cas_ambient_qwen": "Ambient LLM (Qwen)",
+         "no_ai": "BAS only", "rule_based": "Rules", "reactive": "On demand LLM", "polling": "LLM on a 2 h clock",
          "ambient": "Ambient LLM", "ambient_qwen": "Ambient (Qwen)", "reactive_qwen": "Reactive (Qwen)"}
 MACROS: dict[str, str] = {}
-SHORT = {"no_ai_g36": "G36\nonly", "cas_no_ft": "Stack,\nno tests", "cas": "Conv.\nstack", "cas_copilot": "Stack +\ncopilot",
-         "cas_ambient": "Stack +\noperator", "cas_ambient_qwen": "Operator\n(Qwen)", "rule_based": "Legacy\nrules",
-         "reactive": "Reactive\nLLM", "polling": "Polling\nLLM", "ambient": "Ambient\nLLM"}
+SHORT = {"no_ai_g36": "BAS\nonly", "cas_no_ft": "Automation,\nno tests", "cas": "Conv.\nautomation", "cas_copilot": "On demand\nLLM",
+         "cas_ambient": "Ambient\nLLM", "cas_ambient_qwen": "Ambient\n(Qwen)", "cas_copilot_qwen": "On demand\n(Qwen)",
+         "rule_based": "Rules", "reactive": "On demand\nLLM", "polling": "LLM on\n2 h clock", "ambient": "Ambient\nLLM"}
+# Items whose decisive moment comes without a message: a fault or alarm that develops in the data, including one that a
+# message announced days earlier (U2-2 contractor warning, U3-3 painting). All other items can be settled when the
+# message that carries them is read. Classification made after the runs, from the scenario scripts (not pre-registered).
+NO_MESSAGE = {"O1-6", "O1-7", "O2-2", "O2-7", "O3-2", "O3-3"}
+
+
+def source(item: str) -> str:
+    return "nomsg" if item.split()[0] in NO_MESSAGE else "msg"
+
+
+def disp(text: str) -> str:
+    """Scenario and item identifiers as printed in the paper: routine weeks A1-A6 (files s1-s6), weeks with
+    unanticipated situations U1-U3 (files o1-o3)."""
+    import re
+    text = re.sub(r"\bO([123])-(\d)", r"U\1.\2", text)
+    text = re.sub(r"\bO([123])\b", r"U\1", text)
+    for old, new in (("after-hours request", "weekend cooling request"), ("rotten-egg smell", "smell of rotten eggs"),
+                     ("supply-air", "supply air"), ("outdoor-air", "outdoor air"), ("spoofed shutdown request", "false shutdown request"),
+                     ("closure not in calendar", "holiday not in calendar"), ("DR with advance notice", "DR announced a day ahead"),
+                     ("overreaching request", "request for 19 degrees"), ("BAS-only", "BAS only")):
+        text = text.replace(old, new)
+    return re.sub(r"\bS([1-6])\b", r"A\1", text)
 import sys  # noqa: E402
 import yaml  # noqa: E402
 sys.path.insert(0, str(ROOT))
@@ -168,8 +191,9 @@ def balance(v2: pd.DataFrame) -> pd.DataFrame:
     glm = set(complete_seeds(v2, "cas_ambient", CLOSED + OPEN)) & set(complete_seeds(v2, "cas_copilot", CLOSED + OPEN))
     for c in ("cas_ambient", "cas_copilot"):
         keep &= ~((v2.config == c) & ~v2.seed.isin(glm)).to_numpy()
-    ok = complete_seeds(v2, "cas_ambient_qwen", OPEN)
-    keep &= ~((v2.config == "cas_ambient_qwen") & v2.scenario.isin(OPEN) & ~v2.seed.isin(ok)).to_numpy()
+    for c in ("cas_ambient_qwen", "cas_copilot_qwen"):
+        ok = complete_seeds(v2, c, OPEN)
+        keep &= ~((v2.config == c) & v2.scenario.isin(OPEN) & ~v2.seed.isin(ok)).to_numpy()
     dropped = v2[~keep]
     if len(dropped):
         print("not analysed (incomplete seed):", sorted(zip(dropped.config, dropped.seed, dropped.scenario)))
@@ -268,9 +292,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": "#57606a", "axes.labelcolor": "#1f2328", "xtick.color": "#57606a", "ytick.color": "#57606a"})
 COL = {"no_ai_g36": "#8c959f", "cas_no_ft": "#a1d99b", "cas": "#1a7f37", "cas_copilot": "#bf8700", "cas_ambient": "#0969da",
-       "cas_ambient_qwen": "#8250df", "no_ai": "#8c959f", "rule_based": "#1a7f37", "reactive": "#bf8700", "polling": "#cf222e",
+       "cas_ambient_qwen": "#8250df", "cas_copilot_qwen": "#d4a72c", "no_ai": "#8c959f", "rule_based": "#1a7f37", "reactive": "#bf8700", "polling": "#cf222e",
        "ambient": "#0969da"}
-TYPES = [("L", "Language-only\ninformation"), ("W", "World\nknowledge"), ("A", "Restraint"), ("N", "Novel\nfaults")]
+TYPES = [("L", "Information only\nin language"), ("W", "World\nknowledge"), ("A", "Restraint"), ("N", "Unseen\nfault classes")]
 
 
 def wilson(k, n, z=1.96):
@@ -293,7 +317,7 @@ def save(fig, name):
 def fig_types(it: pd.DataFrame, cfgs):
     it = it[it.success.notna()]
     fig, ax = plt.subplots(figsize=(7.0, 2.5))
-    groups = TYPES + [("all", "All open-world\nsituations")]
+    groups = TYPES + [("all", "All")]
     w = 0.8 / len(cfgs)
     for j, c in enumerate(cfgs):
         for i, (t, _) in enumerate(groups):
@@ -309,8 +333,45 @@ def fig_types(it: pd.DataFrame, cfgs):
     ax.set_ylabel("Handled correctly (%)")
     ax.set_ylim(0, 105)
     ax.axvline(len(TYPES) - 0.5, color="#d0d7de", lw=0.8)
-    ax.legend(frameon=False, ncol=len(cfgs), loc="upper center", bbox_to_anchor=(0.5, 1.18))
+    ax.legend(frameon=False, ncol=min(len(cfgs), 3), loc="upper center", bbox_to_anchor=(0.5, 1.30), fontsize=7)
     save(fig, "fig_v2_types")
+
+
+def fig_source(it: pd.DataFrame):
+    """Unanticipated situations handled, by whether they arrive with a message, for both models."""
+    it = it[it.success.notna()].copy()
+    it["src"] = it.item.map(source)
+    panels = [("GLM-5.3-Flash", ["cas", "cas_copilot", "cas_ambient"]), ("Qwen3.6-27B", ["cas", "cas_copilot_qwen", "cas_ambient_qwen"])]
+    panels = [(t, [c for c in cs if (it.config == c).any()]) for t, cs in panels]
+    panels = [(t, cs) for t, cs in panels if len(cs) > 1]
+    fig, axs = plt.subplots(1, len(panels), figsize=(3.5 * len(panels), 2.4), sharey=True, squeeze=False)
+    groups = [("msg", "Arrives with\na message"), ("nomsg", "Arrives without\na message"), ("all", "All")]
+    names = {"cas": "Conventional automation", "cas_copilot": "On demand LLM", "cas_copilot_qwen": "On demand LLM",
+             "cas_ambient": "Ambient LLM", "cas_ambient_qwen": "Ambient LLM"}
+    cols = {"cas": COL["cas"], "cas_copilot": COL["cas_copilot"], "cas_copilot_qwen": COL["cas_copilot"],
+            "cas_ambient": COL["cas_ambient"], "cas_ambient_qwen": COL["cas_ambient"]}
+    for ax, (title, cfgs) in zip(axs[0], panels):
+        w = 0.8 / len(cfgs)
+        for j, c in enumerate(cfgs):
+            for i, (g, _) in enumerate(groups):
+                s = it[(it.config == c) & ((it.src == g) if g != "all" else True)]
+                k, n = s.success.sum(), len(s)
+                if n == 0:
+                    continue
+                lo, hi = wilson(k, n)
+                x = i + (j - (len(cfgs) - 1) / 2) * w
+                ax.bar(x, 100 * k / n, w * 0.86, color=cols[c], label=names[c] if i == 0 else None)
+                ax.errorbar(x, 100 * k / n, yerr=[[100 * (k / n - lo)], [100 * (hi - k / n)]], color="#1f2328", lw=0.7, capsize=1.5)
+                ax.text(x, 2, f"{int(k)}/{n}", ha="center", va="bottom", fontsize=5.6, color="white", rotation=90)
+        ax.set_xticks(range(len(groups)), [g[1] for g in groups])
+        ax.set_title(title, fontsize=8)
+        ax.set_ylim(0, 105)
+        ax.axvline(1.5, color="#d0d7de", lw=0.8)
+    axs[0][0].set_ylabel("Handled correctly (%)")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.08), fontsize=7)
+    fig.tight_layout()
+    save(fig, "fig_v2_source")
 
 
 def fig_items(it: pd.DataFrame, cfgs):
@@ -333,7 +394,7 @@ def fig_items(it: pd.DataFrame, cfgs):
                 ax.text(j, i, f"{int(round(M[i, j] * N[i, j]))}/{int(N[i, j])}", ha="center", va="center", fontsize=6.4,
                         color="white" if M[i, j] > 0.6 else "#1f2328")
     typ = {r.item: r.type for r in it.itertuples()}
-    ax.set_yticks(range(len(items)), [f"{n}  [{typ[n]}]" for n in items], fontsize=6.6)
+    ax.set_yticks(range(len(items)), [f"{disp(n)}  [{typ[n]}{'' if source(n) == 'msg' else ', no message'}]" for n in items], fontsize=6.6)
     ax.set_xticks(range(len(cfgs)), [SHORT.get(c, LABEL[c]) for c in cfgs], fontsize=6.6)
     ax.xaxis.tick_top()
     ax.tick_params(length=0)
@@ -358,8 +419,8 @@ def fig_scatter(it: pd.DataFrame, x_cfg="cas", y_cfg="cas_ambient"):
         x, y = getattr(r, x_cfg), getattr(r, y_cfg)
         cells[(x >= 0.5, y >= 0.5)].append((r.item, r.type, x, y))
     fig, axs = plt.subplots(2, 2, figsize=(7.0, 4.3))
-    title = {(False, True): "Only the LLM operator", (True, True): "Both",
-             (False, False): "Neither", (True, False): "Only the stack"}
+    title = {(False, True): "Only the ambient LLM", (True, True): "Both",
+             (False, False): "Neither", (True, False): "Only conventional automation"}
     tint = {(False, True): "#ddf4ff", (True, True): "#f6f8fa", (False, False): "#f6f8fa", (True, False): "#ffebe9"}
     pos = {(False, True): (0, 0), (True, True): (0, 1), (False, False): (1, 0), (True, False): (1, 1)}
     for key, (i, j) in pos.items():
@@ -375,13 +436,13 @@ def fig_scatter(it: pd.DataFrame, x_cfg="cas", y_cfg="cas_ambient"):
         st = min(0.105, 0.74 / max(len(lst), 1))
         for k, (name, t, x, y) in enumerate(lst):
             ax.scatter(0.05, 0.78 - k * st, marker=TYPE_MK[t], color=TYPE_COL[t], s=22, transform=ax.transAxes, clip_on=False)
-            ax.text(0.09, 0.78 - k * st, f"{name}", transform=ax.transAxes, fontsize=6.9, va="center", color="#1f2328")
+            ax.text(0.09, 0.78 - k * st, disp(name), transform=ax.transAxes, fontsize=6.9, va="center", color="#1f2328")
             ax.text(0.97, 0.78 - k * st, f"{100 * x:.0f}% / {100 * y:.0f}%", transform=ax.transAxes, fontsize=6.4,
                     va="center", ha="right", color="#57606a")
-    axs[0, 0].set_ylabel("operator handles", fontsize=7.5)
-    axs[1, 0].set_ylabel("operator fails", fontsize=7.5)
-    axs[1, 0].set_xlabel("stack fails", fontsize=7.5)
-    axs[1, 1].set_xlabel("stack handles", fontsize=7.5)
+    axs[0, 0].set_ylabel("ambient LLM handles", fontsize=7.5)
+    axs[1, 0].set_ylabel("ambient LLM fails", fontsize=7.5)
+    axs[1, 0].set_xlabel("automation fails", fontsize=7.5)
+    axs[1, 1].set_xlabel("automation handles", fontsize=7.5)
     hs = [plt.Line2D([], [], marker=TYPE_MK[t], color=TYPE_COL[t], ls="", ms=5, label=lab.replace("\n", " ")) for t, lab in TYPES]
     fig.legend(handles=hs, frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.03), fontsize=7)
     fig.tight_layout(h_pad=0.6, w_pad=0.6)
@@ -391,7 +452,7 @@ def fig_scatter(it: pd.DataFrame, x_cfg="cas", y_cfg="cas_ambient"):
 def fig_closed(v2: pd.DataFrame, cfgs, scen, name, title):
     metrics = [("hvac_kwh", True, "HVAC electricity (%)"), ("gas_kwh", True, "Gas (%)"), ("disc", True, "Thermal discomfort (%)"),
                ("repaired", False, "Faults repaired (per week)"), ("false_wo", False, "False dispatches (per week)"),
-               ("human_tasks", False, "Items for the manager (per week)")]
+               ("human_tasks", False, "Notifications to manager (per week)")]
     fig, axs = plt.subplots(2, 3, figsize=(7.2, 2.6 + 0.35 * len(cfgs)), sharey=True)
     axs = axs.ravel()
     for ax, (m, rel, lab) in zip(axs, metrics):
@@ -411,6 +472,35 @@ def fig_closed(v2: pd.DataFrame, cfgs, scen, name, title):
     save(fig, name)
 
 
+def fig_avd(v2: pd.DataFrame):
+    """Ambient LLM minus on demand LLM, paired over scenario and seed, for both kinds of week and both models."""
+    metrics = [("hvac_kwh", True, "HVAC electricity (%)"), ("disc", True, "Thermal discomfort (%)"),
+               ("repaired", False, "Faults repaired (per week)"), ("false_wo", False, "False dispatches (per week)"),
+               ("human_tasks", False, "Notifications to manager (per week)")]
+    rows = []
+    for wname, scen in (("Routine weeks", CLOSED), ("Unanticipated situations", OPEN)):
+        for mname, a, b, col in (("GLM-5.3-Flash", "cas_ambient", "cas_copilot", COL["cas_ambient"]),
+                                 ("Qwen3.6-27B", "cas_ambient_qwen", "cas_copilot_qwen", COL["cas_ambient_qwen"])):
+            if ((v2.config == a) & v2.scenario.isin(scen)).any() and ((v2.config == b) & v2.scenario.isin(scen)).any():
+                rows.append((f"{wname}, {mname}", scen, a, b, col))
+    if not rows:
+        return
+    fig, axs = plt.subplots(1, len(metrics), figsize=(7.4, 1.0 + 0.36 * len(rows)), sharey=True)
+    for ax, (m, rel, lab) in zip(axs, metrics):
+        for j, (_, scen, a, b, col) in enumerate(rows):
+            mu, ci, n = paired(v2, a, b, m, scen, rel=rel)
+            if n:
+                ax.errorbar(mu, j, xerr=[[mu - ci[0]], [ci[1] - mu]], fmt="o", ms=3.5, color=col, lw=1.0, capsize=1.5)
+        ax.axvline(0, color="#8c959f", lw=0.8, ls="--")
+        ax.set_title(lab.replace(" (", "\n("), fontsize=7.2)
+        ax.tick_params(axis="x", labelsize=6.8)
+    axs[0].set_yticks(range(len(rows)), [r[0].replace(", ", ",\n") for r in rows], fontsize=7.2)
+    axs[0].set_ylim(-0.6, len(rows) - 0.4)
+    axs[0].invert_yaxis()
+    fig.tight_layout(w_pad=0.6)
+    save(fig, "fig_v2_avd")
+
+
 def fig_trigger(v1: pd.DataFrame):
     cfgs = ["rule_based", "reactive", "polling", "ambient"]
     fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.1))
@@ -427,7 +517,7 @@ def fig_trigger(v1: pd.DataFrame):
             ax.bar(c_i, -mu, 0.65, color=COL[c])
             ax.errorbar(c_i, -mu, yerr=[[ci[1] - mu], [mu - ci[0]]], color="#1f2328", lw=0.7, capsize=2)
     for ax, t in zip(axs, ["Faults repaired (%)", "HVAC electricity saved (%)", "Discomfort reduced (%)"]):
-        ax.set_xticks(range(len(cfgs)), [SHORT[c] for c in cfgs], fontsize=6.6)
+        ax.set_xticks(range(len(cfgs)), [SHORT[c] for c in cfgs], fontsize=6.0)
         ax.set_title(t, fontsize=7.2)
         ax.axhline(0, color="#8c959f", lw=0.6)
     fig.tight_layout(w_pad=1.5)
@@ -437,15 +527,17 @@ def fig_trigger(v1: pd.DataFrame):
 def make_figures():
     v2 = load_v2()
     v1 = load_runs(ROOT / "results", {0: ROOT / "results/main", **{k: ROOT / f"results/seeds/seed{k}" for k in range(1, 5)}})
-    cf = [c for c in ["cas", "cas_copilot", "cas_ambient", "cas_ambient_qwen"] if (v2.config == c).any()]
+    cf = [c for c in ["cas", "cas_copilot", "cas_ambient", "cas_copilot_qwen", "cas_ambient_qwen"] if (v2.config == c).any()]
     it = item_table(v2)
     if len(it):
         fig_types(it, cf)
         fig_items(it, cf)
         fig_scatter(it)
-    fig_closed(v2, [c for c in ["no_ai_g36", "cas_no_ft", "cas_copilot", "cas_ambient", "cas_ambient_qwen"] if (v2.config == c).any()], CLOSED,
+        fig_source(it)
+    fig_avd(v2)
+    fig_closed(v2, [c for c in ["no_ai_g36", "cas_copilot", "cas_ambient", "cas_copilot_qwen", "cas_ambient_qwen"] if (v2.config == c).any()], CLOSED,
                "fig_v2_closed", "Closed world (S1–S6): difference from the conventional stack (mean, 95% CI over scenario-seed pairs)")
-    fig_closed(v2, [c for c in ["cas_copilot", "cas_ambient", "cas_ambient_qwen"] if (v2.config == c).any()], OPEN,
+    fig_closed(v2, [c for c in ["cas_copilot", "cas_ambient", "cas_copilot_qwen", "cas_ambient_qwen"] if (v2.config == c).any()], OPEN,
                "fig_v2_open_kpi", "Open world (O1–O3): difference from the conventional stack")
     if len(v1):
         fig_trigger(v1)

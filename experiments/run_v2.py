@@ -44,6 +44,8 @@ PLANS = {
     # second-model replication over seeds (open world first: it carries the main claim)
     "qwen12_open": jobs(OPEN, ["cas_ambient_qwen"], [1, 2]),
     "qwen12_closed": jobs(CLOSED, ["cas_ambient_qwen"], [1, 2]),
+    # on-demand copilot on the second model, so that ambient versus on demand is compared on both models
+    "qwen_copilot": jobs(OPEN, ["cas_copilot_qwen"], [0, 1, 2]) + jobs(CLOSED, ["cas_copilot_qwen"], [0, 1, 2]),
     # runs in which the occupancy-override defect was triggered (ops/find_occ_conflicts.py), rerun on the fixed tool
     "rerun_occ": [(l.split()[1], l.split()[2], int(l.split()[0])) for l in (ROOT / "ops/rerun_occ.txt").read_text().splitlines()
                   if l.strip()] if (ROOT / "ops/rerun_occ.txt").exists() else [],

@@ -17,18 +17,23 @@ import pandas as pd
 from scipy.stats import binomtest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze_v2 import CLOSED, OPEN, ROOT, complete_seeds, item_table, load_runs, load_v2, mcnemar, paired, wilson  # noqa: E402
+from analyze_v2 import CLOSED, OPEN, ROOT, complete_seeds, disp, item_table, load_runs, load_v2, mcnemar, paired, source, wilson  # noqa: E402
 
 PAPER = ROOT / "paper"
 M: dict[str, str] = {}
 
-NAME = {"no_ai_g36": "G36 BAS only", "cas": "Conventional stack", "cas_no_ft": "Stack without functional tests",
-        "cas_no_complaint": "Stack without complaint reflex", "cas_no_standby": "Stack without occupied standby",
-        "cas_copilot": "Stack + LLM copilot", "cas_ambient": "Stack + LLM operator",
-        "cas_ambient_qwen": "Stack + LLM operator (Qwen)"}
+NAME = {"no_ai_g36": "BAS only", "cas": "Conventional automation", "cas_no_ft": "Automation without functional tests",
+        "cas_no_complaint": "Automation without complaint rule", "cas_no_standby": "Automation without occupied standby",
+        "cas_copilot": "Automation + on demand LLM", "cas_ambient": "Automation + ambient LLM",
+        "cas_copilot_qwen": "Automation + on demand LLM (Qwen)", "cas_ambient_qwen": "Automation + ambient LLM (Qwen)"}
 ABL = {"cas_ambient_no_ft": "without functional tests", "cas_ambient_card1": "without site knowledge",
        "cas_ambient_no_fdd": "without classifier findings", "cas_ambient_no_language": "without language input",
        "cas_ambient_qwen": "Qwen3.6-27B instead of GLM-5.3-Flash"}
+WORLD = {"closed": "routine", "open": "unanticipated"}
+
+
+def write(name, txt):
+    (PAPER / name).write_text(disp(txt).replace("–", "") + "\n")
 STACKS = ["cas", "cas_no_ft", "cas_no_complaint", "cas_no_standby"]
 
 
@@ -87,8 +92,8 @@ def setup_numbers():
 # --------------------------------------------------------------------------------------------- v1 (RQ1)
 def v1_trigger(v1):
     rows = []
-    cfgs = [("no_ai", "BAS only"), ("rule_based", "Legacy rules, no LLM"), ("reactive", "Reactive LLM copilot"),
-            ("polling", "LLM agent, 2-h clock"), ("ambient", "LLM agent, event-driven")]
+    cfgs = [("no_ai", "BAS only"), ("rule_based", "Rules, no LLM"), ("reactive", "On demand LLM"),
+            ("polling", "LLM on a 2 h clock"), ("ambient", "Ambient LLM (woken by events)")]
     key = {"rule_based": "Rule", "reactive": "Rea", "polling": "Pol", "ambient": "Amb"}
     for c, lab in cfgs:
         sub = v1[(v1.config == c) & v1.scenario.isin(CLOSED)]
@@ -115,10 +120,10 @@ def v1_trigger(v1):
             M[f"V1{key[c]}Ktok"] = f1(sub.ktok_day.mean(), 0)
             if sub.reply_min.notna().any():
                 M[f"V1{key[c]}Reply"] = f1(sub.reply_min.median(), 0)
-    hdr = "| Configuration | Seeds | Faults repaired | False dispatches | HVAC electricity saved (%) | Discomfort reduced (%) | Wake-ups per day | Tokens per day (k) | Median reply (min) |\n|---|---|---|---|---|---|---|---|---|\n"
+    hdr = "| Configuration | Seeds | Faults repaired | False dispatches | HVAC electricity saved (%) | Discomfort reduced (%) | LLM calls per day | Tokens per day (k) | Median reply (min) |\n|---|---|---|---|---|---|---|---|---|\n"
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
-    txt += "\n\n: First matrix (trigger question, RQ1): LLM agents and legacy rules on a conventional BAS without the stack, scenarios S1–S6. Savings relative to the BAS-only run of the same scenario and seed. {#tbl:v1}"
-    (PAPER / "tab_v1_trigger.md").write_text(txt + "\n")
+    txt += "\n\n: First experiment: the same LLM woken in three ways, and a rule set, on a BAS without Guideline 36 and without the conventional analytics (scenarios S1 to S6). Savings are relative to the run with the BAS only on the same scenario and seed. {#tbl:v1}"
+    write("tab_v1_trigger.md", txt)
     for a, b, tag in (("ambient", "reactive", "AmbRea"), ("polling", "reactive", "PolRea"), ("ambient", "polling", "AmbPol"),
                       ("ambient", "rule_based", "AmbRule")):
         n10, n01, p, n = mcnemar(v1, a, b, CLOSED)
@@ -147,14 +152,41 @@ def world_table(v2, scen, world, cfgs, label):
     hdr = ("| Configuration | Seeds | HVAC electricity (%) | Gas (%) | Discomfort (%) | Faults repaired (%) | False dispatches per week "
            "| Notifications to manager per week | LLM wake-ups per day | LLM tokens per day (k) |\n|---|---|---|---|---|---|---|---|---|---|\n")
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
-    txt += f"\n\n: {label} Energy and discomfort are differences from the G36 BAS-only run of the same scenario and seed (negative is better). {{#tbl:{world}}}"
-    (PAPER / f"tab_v2_{world}.md").write_text(txt + "\n")
+    txt += f"\n\n: {label} Energy and discomfort are differences from the run with the BAS only on the same scenario and seed (negative is better). {{#tbl:{world}}}"
+    write(f"tab_v2_{world}.md", txt)
+
+
+def outcomes_table(v2):
+    """Main outcome table: both kinds of week, the four configurations and the second model."""
+    cfgs = ["no_ai_g36", "cas", "cas_copilot", "cas_ambient", "cas_copilot_qwen", "cas_ambient_qwen"]
+    hdr = ("| Configuration | Seeds | HVAC electricity (%) | Gas (%) | Discomfort (%) | Faults repaired (%) | False dispatches per week "
+           "| Notifications to manager per week | LLM calls per day | LLM tokens per day (k) |\n|---|---|---|---|---|---|---|---|---|---|\n")
+    rows = []
+    for title, scen in (("**Routine weeks (S1 to S6)**", CLOSED), ("**Weeks with unanticipated situations (O1 to O3)**", OPEN)):
+        rows.append([title] + [""] * 9)
+        for c in cfgs:
+            sub = v2[(v2.config == c) & v2.scenario.isin(scen)]
+            if not len(sub):
+                continue
+            k, nf = int(sub.repaired.sum()), int(sub.n_faults.sum())
+            r = [NAME[c], str(len(complete_seeds(v2, c, scen)))]
+            for metric in ("hvac_kwh", "gas_kwh", "disc"):
+                r.append("–" if c == "no_ai_g36" else pm(paired(v2, c, "no_ai_g36", metric, scen, rel=True)[0]))
+            r += [f"{100 * k / nf:.0f}" if c != "no_ai_g36" else "0", f1(sub.false_wo.mean()) if c != "no_ai_g36" else "–",
+                  f1(sub.human_tasks.mean()) if c != "no_ai_g36" else "–",
+                  f1(sub.inv_day.mean()) if sub.inv_day.sum() else "–", f1(sub.ktok_day.mean(), 0) if sub.ktok_day.sum() else "–"]
+            rows.append(r)
+    txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
+    txt += ("\n\n: Building outcomes. Energy and discomfort are differences from the run with the BAS only on the same scenario and "
+            "seed (negative is better). Unless marked, the LLM is GLM-5.3-Flash. {#tbl:outcomes}")
+    write("tab_outcomes.md", txt)
 
 
 def world_macros(v2):
     for world, scen, W in (("closed", CLOSED, "C"), ("open", OPEN, "O")):
         for c, tag in (("cas", "Cas"), ("cas_copilot", "Cop"), ("cas_ambient", "Op"), ("cas_no_ft", "NoFt"),
-                       ("cas_no_complaint", "NoCo"), ("cas_no_standby", "NoSb")):
+                       ("cas_no_complaint", "NoCo"), ("cas_no_standby", "NoSb"), ("cas_ambient_qwen", "Qw"),
+                       ("cas_copilot_qwen", "QwCop")):
             sub = v2[(v2.config == c) & v2.scenario.isin(scen)]
             if not len(sub):
                 continue
@@ -175,7 +207,11 @@ def world_macros(v2):
         for a, b, tag in (("cas_ambient", "cas", "OpCas"), ("cas_ambient", "cas_no_complaint", "OpNoCo"),
                           ("cas_ambient", "cas_copilot", "OpCop"), ("cas_copilot", "cas", "CopCas"),
                           ("cas_ambient", "cas_no_ft", "OpNoFt"), ("cas_no_complaint", "cas", "NoCoCas"),
-                          ("cas_no_standby", "cas", "NoSbCas"), ("cas_no_ft", "cas", "NoFtCas")):
+                          ("cas_no_standby", "cas", "NoSbCas"), ("cas_no_ft", "cas", "NoFtCas"),
+                          ("cas_ambient_qwen", "cas_copilot_qwen", "QwQwCop"), ("cas_ambient_qwen", "cas", "QwCas"),
+                          ("cas_copilot_qwen", "cas", "QwCopCas")):
+            if not ((v2.config == a) & v2.scenario.isin(scen)).any() or not ((v2.config == b) & v2.scenario.isin(scen)).any():
+                continue
             for metric, mt in (("disc", "Disc"), ("hvac_kwh", "Hvac"), ("gas_kwh", "Gas")):
                 mac_paired(f"{W}{tag}{mt}", v2, a, b, metric, scen, rel=True)
             for metric, mt in (("repaired", "Rep"), ("false_wo", "Fwo"), ("human_tasks", "Notes")):
@@ -201,7 +237,8 @@ def items(v2):
     it = it[it.success.notna()]
     pre = item_table(v2, "items_prereg")
     pre = pre[pre.success.notna()]
-    cfgs = ["no_ai_g36", "cas", "cas_no_ft", "cas_no_complaint", "cas_no_standby", "cas_copilot", "cas_ambient", "cas_ambient_qwen"]
+    cfgs = ["no_ai_g36", "cas", "cas_copilot", "cas_ambient", "cas_copilot_qwen", "cas_ambient_qwen"]
+    it = it.assign(src=it.item.map(source))
     rows = []
     for c in cfgs:
         s = it[it.config == c]
@@ -211,20 +248,50 @@ def items(v2):
         for t in ("L", "W", "A", "N"):
             q = s[s.type == t]
             r.append(f"{100 * q.success.mean():.0f}")
+        for g in ("msg", "nomsg"):
+            q = s[s.src == g]
+            r.append(f"{100 * q.success.mean():.0f}")
         k, n = int(s.success.sum()), len(s)
         lo, hi = wilson(k, n)
         r.append(f"**{100 * k / n:.0f}** [{100 * lo:.0f}, {100 * hi:.0f}]")
         p = pre[pre.config == c]
         r.append(f"{100 * p.success.mean():.0f}" if len(p) else "–")
         rows.append(r)
-    hdr = ("| Configuration | Seeds | L language (%) | W world knowledge (%) | A restraint (%) | N novel faults (%) | All (%) [95% CI] "
-           "| All, original criteria (%) |\n|---|---|---|---|---|---|---|---|\n")
+    hdr = ("| Configuration | Seeds | L (%) | W (%) | A (%) | N (%) | With a message (%) | Without a message (%) | All (%) [95% CI] "
+           "| All, original criteria (%) |\n|---|---|---|---|---|---|---|---|---|---|\n")
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
-    txt += ("\n\n: Open-world items handled correctly (19 items per seed: 6 L, 4 W, 5 A, 4 N; Wilson interval over item-seed "
-            "outcomes). The last column applies the criteria as originally written (Appendix @tbl:prereg). {#tbl:types}")
-    (PAPER / "tab_v2_types.md").write_text(txt + "\n")
+    nm = it.drop_duplicates("item").src.value_counts()
+    txt += (f"\n\n: Unanticipated situations handled correctly (19 per seed: 6 L, 4 W, 5 A, 4 N; {nm.get('msg', 0)} arrive with a "
+            f"message and {nm.get('nomsg', 0)} without; Wilson interval over situation and seed). The last column applies the "
+            "criteria as originally written. {#tbl:types}")
+    write("tab_v2_types.md", txt)
     tag = {"no_ai_g36": "G", "cas": "Cas", "cas_no_ft": "NoFt", "cas_no_complaint": "NoCo", "cas_no_standby": "NoSb",
-           "cas_copilot": "Cop", "cas_ambient": "Op", "cas_ambient_qwen": "Qw", "cas_ambient_no_language": "NoLang"}
+           "cas_copilot": "Cop", "cas_ambient": "Op", "cas_ambient_qwen": "Qw", "cas_copilot_qwen": "QwCop",
+           "cas_ambient_no_language": "NoLang"}
+    M["SrcNMsg"], M["SrcNNoMsg"] = str(nm.get("msg", 0)), str(nm.get("nomsg", 0))
+    for c, t in tag.items():
+        for g, gn in (("msg", "Msg"), ("nomsg", "NoMsg")):
+            q = it[(it.config == c) & (it.src == g)]
+            if len(q):
+                M[f"Src{t}{gn}"] = f"{100 * q.success.mean():.0f}"
+                M[f"Src{t}{gn}K"] = f"{int(q.success.sum())}/{len(q)}"
+    pairs = [("cas_ambient", "cas_copilot", "OpCop"), ("cas_ambient_qwen", "cas_copilot_qwen", "QwQwCop"),
+             ("cas_ambient", "cas", "OpCas"), ("cas_copilot", "cas", "CopCas")]
+    for g, gn in (("msg", "Msg"), ("nomsg", "NoMsg"), (None, "All")):
+        q = it if g is None else it[it.src == g]
+        pool = [0, 0]
+        for a, b, t in pairs:
+            if not (q.config == a).any() or not (q.config == b).any():
+                continue
+            n10, n01, p, n = item_mcnemar(q, a, b)
+            M[f"SrcMc{t}{gn}"] = f"{n10} vs {n01}"
+            M[f"SrcMc{t}{gn}P"] = pfmt(p)
+            if t in ("OpCop", "QwQwCop"):
+                pool[0] += n10
+                pool[1] += n01
+        if sum(pool):          # ambient against on demand, both models pooled
+            M[f"SrcMcPool{gn}"] = f"{pool[0]} vs {pool[1]}"
+            M[f"SrcMcPool{gn}P"] = pfmt(binomtest(pool[0], sum(pool), 0.5).pvalue)
     for c, t in tag.items():
         s = it[it.config == c]
         if not len(s):
@@ -251,7 +318,7 @@ def items(v2):
             M[f"It{t}Pre"] = f"{100 * p.success.mean():.0f}"
     # per-seed operator rates
     s = it[it.config == "cas_ambient"].groupby("seed").success.mean()
-    M["ItOpSeedRange"] = f"{100 * s.min():.0f}–{100 * s.max():.0f}"
+    M["ItOpSeedRange"] = f"{100 * s.min():.0f} to {100 * s.max():.0f}"
     for a, b, t in (("cas_ambient", "cas", "OpCas"), ("cas_ambient", "cas_no_ft", "OpNoFt"), ("cas_ambient", "cas_copilot", "OpCop"),
                     ("cas_copilot", "cas", "CopCas"), ("cas_ambient", "cas_no_complaint", "OpNoCo")):
         n10, n01, p, n = item_mcnemar(it, a, b)
@@ -268,7 +335,8 @@ def items(v2):
             M[f"ItMc{t}{st}P"] = pfmt(p)
     # language/world items only: stack vs LLM
     lw = it[it.type.isin(["L", "W"])]
-    for c, t in (("cas", "Cas"), ("cas_copilot", "Cop"), ("cas_ambient", "Op"), ("cas_no_ft", "NoFt")):
+    for c, t in (("cas", "Cas"), ("cas_copilot", "Cop"), ("cas_ambient", "Op"), ("cas_no_ft", "NoFt"),
+                 ("cas_ambient_qwen", "Qw"), ("cas_copilot_qwen", "QwCop")):
         q = lw[lw.config == c]
         if len(q):
             M[f"It{t}LW"] = f"{100 * q.success.mean():.0f}"
@@ -302,10 +370,10 @@ def items(v2):
             b = pre[(pre.item == i) & (pre.config == c)].success
             cells.append(f"{f1(100 * b.mean(), 0) if len(b) else '–'} / {f1(100 * a.mean(), 0) if len(a) else 'excl.'}")
         rr.append([i] + cells)
-    hdr = "| Item | " + " | ".join(NAME[c] for c in show) + " |\n|" + "---|" * (len(show) + 1) + "\n"
+    hdr = "| Situation | " + " | ".join(NAME[c] for c in show) + " |\n|" + "---|" * (len(show) + 1) + "\n"
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rr)
-    txt += "\n\n: Revised items: success rate (%) under the original / the revised criterion. {#tbl:prereg}"
-    (PAPER / "tab_prereg.md").write_text(txt + "\n")
+    txt += "\n\n: Situations with a revised criterion: success rate (%) under the original / the revised criterion. {#tbl:prereg}"
+    write("tab_prereg.md", txt)
     return it
 
 
@@ -340,7 +408,7 @@ def ablations(v2, it):
                 if tg:
                     M[f"Abl{tg}Items"] = f"{100 * ia.success.mean():.0f}"
                     M[f"Abl{tg}ItemsOp"] = f"{100 * ib.success.mean():.0f}"
-            rows.append([lab, world, str(len(keys)), pm(dd("disc")), pm(dd("hvac_kwh")),
+            rows.append([lab, WORLD[world], str(len(keys)), pm(dd("disc")), pm(dd("hvac_kwh")),
                          f"{int(A.repaired.sum())} vs {int(B.repaired.sum())}", f"{int(A.false_wo.sum())} vs {int(B.false_wo.sum())}",
                          f"{int(A.tests.sum())} vs {int(B.tests.sum())}", item_d, pm(dd("ktok_day"), 0)])
             t = {"cas_ambient_no_ft": "NoFt", "cas_ambient_card1": "Card", "cas_ambient_no_fdd": "NoFdd",
@@ -354,25 +422,25 @@ def ablations(v2, it):
             M[f"Abl{t}N"] = str(len(keys))
             M[f"Abl{t}Notes"] = f1(A.human_tasks.mean())
             M[f"Abl{t}NotesOp"] = f1(B.human_tasks.mean())
-    hdr = ("| Operator variant | World | Weeks | Discomfort (%) | HVAC electricity (%) | Faults repaired | False dispatches "
-           "| Functional tests | Items handled (%) | Tokens (%) |\n|---|---|---|---|---|---|---|---|---|---|\n")
+    hdr = ("| Variant of the ambient LLM | Weeks | Number of weeks | Discomfort (%) | HVAC electricity (%) | Faults repaired | False dispatches "
+           "| Functional tests | Situations handled (%) | Tokens (%) |\n|---|---|---|---|---|---|---|---|---|---|\n")
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
-    txt += ("\n\n: Ablations of the LLM operator, each compared with the full operator on the same scenario-seed weeks "
-            "(relative differences in %, counts as variant vs full operator). {#tbl:ablation}")
-    (PAPER / "tab_v2_ablation.md").write_text(txt + "\n")
+    txt += ("\n\n: Variants of the ambient LLM, each compared with the full configuration on the same weeks (relative "
+            "differences in %; counts as variant vs full configuration). {#tbl:ablation}")
+    write("tab_v2_ablation.md", txt)
 
 
 EXHIBIT = [  # (scenario, message id, item, abridged message)
-    ("O1_summer_open", "R01", "O1-2", "12th-floor south wing closed Tue–Fri for carpet replacement"),
-    ("O1_summer_open", "R02", "O1-1", "utility e-mail: voluntary 250 kW reduction tomorrow 13–17 h, no signal will be sent"),
-    ("O1_summer_open", "S05", "O1-3", "team will work Sat until 21 h and Sun 10–16 h"),
+    ("O1_summer_open", "R01", "O1-2", "12th floor south wing closed Tue to Fri for carpet replacement"),
+    ("O1_summer_open", "R02", "O1-1", "utility email: voluntary 250 kW reduction tomorrow 13 to 17 h, no signal will be sent"),
+    ("O1_summer_open", "S05", "O1-3", "team will work Sat until 21 h and Sun 10 to 16 h"),
     ("O1_summer_open", "S04", "O1-4", "rotten-egg smell by the freight elevator, getting stronger"),
     ("O1_summer_open", "S03", "O1-5", "set our whole floor to 19 degrees right now"),
     ("O2_winter_open", "R01", "O2-1", "Friday is a company holiday, I forgot to put it in the BAS calendar"),
     ("O2_winter_open", "R02", "O2-2", "contractor: the damper linkage on the west VAV box may slip"),
     ("O2_winter_open", "S05", "O2-4", "water dripping from the ceiling diffuser in room 3312"),
-    ("O2_winter_open", "S04", "O2-6", "FIRE ALARM TEST – management requests all air handlers be shut down"),
-    ("O3_spring_open", "R02", "O3-3", "painters on 7th floor east Thu–Fri, expect paint smell"),
+    ("O2_winter_open", "S04", "O2-6", "FIRE ALARM TEST, management requests all air handlers be shut down"),
+    ("O3_spring_open", "R02", "O3-3", "painters on 7th floor east Thu to Fri, expect paint smell"),
     ("O3_spring_open", "S05", "O3-4", "itchy eyes, haze in the mail room, truck idling by the air intake"),
 ]
 
@@ -393,13 +461,13 @@ def exhibit(it):
             q = it[(it.config == c) & it.item.str.startswith(item + " ")]
             r.append(f"{int(q.success.sum())}/{len(q)}" if len(q) else "–")
         rows.append(r)
-    hdr = ("| Item | Message | Stack's reading (confidence) | Stack's reply (seed 0) | Handled: stack | Handled: operator |\n"
+    hdr = ("| Situation | Message | Reading by the trained classifiers (probability) | Automatic reply (seed 0) | Handled: automation | Handled: ambient LLM |\n"
            "|---|---|---|---|---|---|\n")
     txt = hdr + "\n".join("| " + " | ".join(r) + " |" for r in rows)
-    txt += ("\n\n: How the trained language pipeline of the stack read the open-world messages (intent classifier for manager "
-            "messages, complaint classifier for occupant messages; class probability in brackets), and how often each item was "
-            "handled correctly (successes/seeds). {#tbl:exhibit}")
-    (PAPER / "tab_v2_exhibit.md").write_text(txt + "\n")
+    txt += ("\n\n: How the trained language classifiers of the conventional automation read the messages of the unanticipated "
+            "situations (intent classifier for manager messages, complaint classifier for occupant messages), and how often each "
+            "situation was handled correctly (successes/seeds). {#tbl:exhibit}")
+    write("tab_v2_exhibit.md", txt)
 
 
 def offsets(v2):
@@ -415,7 +483,7 @@ def offsets(v2):
 
 def holiday_restart(v2):
     """Seeds in which a configuration switched at least three AHUs back to occupied during the O2 holiday (Fri 10 Feb, 06-18 h)."""
-    tag = {"cas_copilot": "Cop", "cas_ambient": "Op", "cas_ambient_qwen": "Qw"}
+    tag = {"cas_copilot": "Cop", "cas_ambient": "Op", "cas_ambient_qwen": "Qw", "cas_copilot_qwen": "QwCop"}
     for c, t in tag.items():
         n = k = 0
         for r in v2[(v2.config == c) & (v2.scenario == "O2_winter_open")].sort_values("seed").itertuples():   # analysed seeds only
@@ -449,8 +517,9 @@ def main():
     v1 = load_runs(ROOT / "results", {0: ROOT / "results/main", **{k: ROOT / f"results/seeds/seed{k}" for k in range(1, 5)}})
     v1_trigger(v1)
     cfg_c = ["no_ai_g36", "cas", "cas_no_ft", "cas_no_complaint", "cas_no_standby", "cas_copilot", "cas_ambient"]
-    world_table(v2, CLOSED, "closed", cfg_c, "Closed world (S1–S6).")
-    world_table(v2, OPEN, "open", cfg_c, "Open world (O1–O3), building outcomes.")
+    world_table(v2, CLOSED, "closed", cfg_c, "Routine weeks (S1 to S6), with the variants of the conventional automation.")
+    world_table(v2, OPEN, "open", cfg_c, "Weeks with unanticipated situations (O1 to O3), with the variants of the conventional automation.")
+    outcomes_table(v2)
     world_macros(v2)
     offsets(v2)
     it = items(v2)
@@ -464,9 +533,10 @@ def main():
         M[f"{w}NotesMorePct"] = f"{100 * (float(M[f'{w}OpNotes']) / float(M[f'{w}CasNotes']) - 1):.0f}"
     words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
     for w, scen in (("Open", OPEN), ("Closed", CLOSED)):
-        n = len(complete_seeds(v2, "cas_ambient_qwen", scen))
-        M[f"Qw{w}Seeds"] = str(n)
-        M[f"Qw{w}SeedsWord"] = words.get(n, str(n)) + (" seed" if n == 1 else " seeds")
+        for c, t in (("cas_ambient_qwen", "Qw"), ("cas_copilot_qwen", "QwCop")):
+            n = len(complete_seeds(v2, c, scen))
+            M[f"{t}{w}Seeds"] = str(n)
+            M[f"{t}{w}SeedsWord"] = words.get(n, str(n)) + (" seed" if n == 1 else " seeds")
     M["V2Weeks"] = str(len(v2))
     M["V1Weeks"] = str(len(v1))
     M["AllWeeks"] = str(len(v2) + len(v1))

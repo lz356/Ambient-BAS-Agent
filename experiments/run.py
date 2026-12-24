@@ -36,6 +36,9 @@ CONFIGS = {
                            "sched_tool": True, "card": 2, "fdd": False},
     "cas_ambient_qwen": {"agent": "llm", "mode": "ambient", "cas": "advisor", "control": {"profile": "g36"}, "ftest": True,
                          "sched_tool": True, "card": 2, "llm": "qwen3.6-27b"},
+    # the on-demand copilot on the second model (ambient versus on demand, replicated on Qwen3.6-27B)
+    "cas_copilot_qwen": {"agent": "llm", "mode": "reactive", "cas": "copilot", "control": {"profile": "g36"}, "ftest": True,
+                         "sched_tool": True, "card": 2, "llm": "qwen3.6-27b"},
     "reactive": {"agent": "llm", "mode": "reactive"},
     "ambient": {"agent": "llm", "mode": "ambient"},
     "polling": {"agent": "llm", "mode": "polling", "poll_hours": 2.0},

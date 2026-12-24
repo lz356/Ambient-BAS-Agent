@@ -1,0 +1,179 @@
+{
+ "scenario": "S1_summer",
+ "config": {
+  "agent": "llm",
+  "mode": "reactive",
+  "cas": "copilot",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_copilot_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 138786.79779825904,
+  "gas_kwh": 2334.5810881392877,
+  "hvac_elec_kwh": 49238.189618829405,
+  "unmet_occ_hours": 18.416666666666654,
+  "comfort_kh": 8.760661414784824,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 20066.60335715214,
+  "co2_kg": 47739.142182046104,
+  "pm25_over_15_h": 38.16666666666666,
+  "tvoc_over_500_h": 0.0
+ },
+ "comfort": {
+  "discomfort_person_h": 13150.333333333369,
+  "band_violation_kh": 85.89811450716593,
+  "mean_ppd": 11.422068267775687,
+  "peak15_kw": 1517.5190672651079,
+  "peak15_onpeak_kw": 1499.8526952784578,
+  "dr_avg_kw": 1339.2504551831842
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 1950.833333333332,
+  "ZN-Core_bottom": 1646.8333333333328,
+  "ZN-Core_mid": 5360.749999999996,
+  "ZN-Core_top": 1200.416666666666,
+  "ZN-Perimeter_bot_ZN_1": 213.50000000000014,
+  "ZN-Perimeter_bot_ZN_2": 217.50000000000014,
+  "ZN-Perimeter_bot_ZN_3": 66.41666666666671,
+  "ZN-Perimeter_bot_ZN_4": 362.33333333333286,
+  "ZN-Perimeter_mid_ZN_1": 319.16666666666646,
+  "ZN-Perimeter_mid_ZN_2": 392.9999999999991,
+  "ZN-Perimeter_mid_ZN_3": 149.50000000000003,
+  "ZN-Perimeter_mid_ZN_4": 388.083333333333,
+  "ZN-Perimeter_top_ZN_1": 233.91666666666703,
+  "ZN-Perimeter_top_ZN_2": 216.7500000000004,
+  "ZN-Perimeter_top_ZN_3": 66.00000000000004,
+  "ZN-Perimeter_top_ZN_4": 365.3333333333338
+ },
+ "raw_complaints": 294,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "sensor_drift",
+    "target": "ZN-Core_mid/ZN-T",
+    "start": "2023-07-10T08:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0002",
+    "type": "oa_damper_stuck",
+    "target": "AHU-3",
+    "start": "2023-07-11T10:00:00",
+    "detected": true,
+    "ttd_h": 102.5,
+    "category_ok": false,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0003",
+    "type": "reheat_valve_stuck_open",
+    "target": "VAV-Perimeter_bot_ZN_2",
+    "start": "2023-07-12T09:00:00",
+    "detected": true,
+    "ttd_h": 27.0,
+    "category_ok": true,
+    "repaired": true,
+    "ttr_h": 31.0
+   }
+  ],
+  "n_faults": 3,
+  "detection_rate": 0.6666666666666666,
+  "diagnosis_acc": 0.5,
+  "mean_ttd_h": 64.75,
+  "repair_rate": 0.3333333333333333,
+  "n_work_orders": 5,
+  "false_dispatches": 3,
+  "precision": 0.4
+ },
+ "messages": {
+  "n_occupant_msgs": 62,
+  "n_thermal_msgs": 50,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.96,
+  "category_accuracy": 0.967741935483871
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "vav_reheat",
+   "equipment": "VAV-Perimeter_bot_ZN_2",
+   "started": "Wed 11:00",
+   "observed": {
+    "DA-T_before": 20.7,
+    "DA-T_heating_commanded": 21.95,
+    "DA-T_released": 20.55,
+    "valve_pos_heating_commanded": 55.65,
+    "valve_pos_released": 100.0
+   },
+   "verdict": "pass: reheat responds to the command",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-3",
+   "started": "Sat 16:00",
+   "observed": {
+    "OA-T": 32.2,
+    "RA-T": 25.2,
+    "OAD-POS_cmd100": 99.75,
+    "OAD-POS_cmd0": 99.9,
+    "MA-T_cmd100": 31.9,
+    "MA-T_cmd0": 31.9
+   },
+   "verdict": "FAIL: outdoor-air damper does not follow the command (feedback 99.75% vs 99.9%)",
+   "passed": false
+  }
+ ],
+ "n_human_tasks": 12,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 215,
+  "prompt_tokens": 1861030,
+  "completion_tokens": 68760,
+  "llm_wall_s": 4059.5,
+  "errors": 0,
+  "invocations": 52,
+  "triggers": {
+   "message": 52,
+   "event": 0,
+   "heartbeat": 0,
+   "followup": 0,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 4059.6,
+  "cas": {
+   "dispatches": 3,
+   "tests": 2,
+   "tests_failed": 1,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 0
+  }
+ },
+ "n_events": 27,
+ "guardrail_rejections": 0,
+ "n_writes": 45,
+ "tech_visits": 4,
+ "operator_notes": 12,
+ "sim_wall_s": 4806.5,
+ "errors": [],
+ "engine_error": null
+}

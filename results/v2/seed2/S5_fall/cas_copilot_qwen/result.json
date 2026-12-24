@@ -1,0 +1,219 @@
+{
+ "scenario": "S5_fall",
+ "config": {
+  "agent": "llm",
+  "mode": "reactive",
+  "cas": "copilot",
+  "control": {
+   "profile": "g36"
+  },
+  "ftest": true,
+  "sched_tool": true,
+  "card": 2,
+  "llm": "qwen3.6-27b",
+  "name": "cas_copilot_qwen"
+ },
+ "kpi": {
+  "elec_kwh": 93252.31531706871,
+  "gas_kwh": 6489.69578947608,
+  "hvac_elec_kwh": 11242.544555776478,
+  "unmet_occ_hours": 51.500000000000036,
+  "comfort_kh": 26.299136358836908,
+  "co2_over_1000_h": 0.0,
+  "steps": 2016,
+  "cost_usd": 13724.651186721074,
+  "co2_kg": 35501.685190671094,
+  "pm25_over_15_h": 0.0,
+  "tvoc_over_500_h": 1.0833333333333333
+ },
+ "comfort": {
+  "discomfort_person_h": 1948.3333333333328,
+  "band_violation_kh": 29.220790998868104,
+  "mean_ppd": 7.179198478928411,
+  "peak15_kw": 1145.4386844701469,
+  "peak15_onpeak_kw": 1145.4386844701469,
+  "dr_avg_kw": NaN
+ },
+ "zone_discomfort": {
+  "ZN-Basement": 0.0,
+  "ZN-Core_bottom": 335.3333333333335,
+  "ZN-Core_mid": 945.4166666666669,
+  "ZN-Core_top": 0.0,
+  "ZN-Perimeter_bot_ZN_1": 126.6666666666666,
+  "ZN-Perimeter_bot_ZN_2": 36.083333333333336,
+  "ZN-Perimeter_bot_ZN_3": 3.416666666666666,
+  "ZN-Perimeter_bot_ZN_4": 20.499999999999996,
+  "ZN-Perimeter_mid_ZN_1": 255.99999999999983,
+  "ZN-Perimeter_mid_ZN_2": 37.416666666666664,
+  "ZN-Perimeter_mid_ZN_3": 28.916666666666668,
+  "ZN-Perimeter_mid_ZN_4": 22.166666666666668,
+  "ZN-Perimeter_top_ZN_1": 49.24999999999999,
+  "ZN-Perimeter_top_ZN_2": 0.08333333333333333,
+  "ZN-Perimeter_top_ZN_3": 63.333333333333336,
+  "ZN-Perimeter_top_ZN_4": 23.75
+ },
+ "raw_complaints": 142,
+ "faults": {
+  "faults": [
+   {
+    "id": "inj-0001",
+    "type": "pid_mistuning",
+    "target": "VAV-Core_mid",
+    "start": "2023-10-09T09:00:00",
+    "detected": true,
+    "ttd_h": 4.0,
+    "category_ok": false,
+    "repaired": true,
+    "ttr_h": 26.0
+   },
+   {
+    "id": "inj-0002",
+    "type": "sat_reset_disabled",
+    "target": "AHU-3",
+    "start": "2023-10-10T06:00:00",
+    "detected": true,
+    "ttd_h": 134.0,
+    "category_ok": false,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0003",
+    "type": "sensor_drift",
+    "target": "ZN-Perimeter_top_ZN_2/ZN-T",
+    "start": "2023-10-11T06:00:00",
+    "detected": false,
+    "ttd_h": null,
+    "category_ok": null,
+    "repaired": false,
+    "ttr_h": null
+   },
+   {
+    "id": "inj-0004",
+    "type": "schedule_error_always_on",
+    "target": "AHU-1",
+    "start": "2023-10-13T18:00:00",
+    "detected": true,
+    "ttd_h": 8.0,
+    "category_ok": true,
+    "repaired": false,
+    "ttr_h": null
+   }
+  ],
+  "n_faults": 4,
+  "detection_rate": 0.75,
+  "diagnosis_acc": 0.3333333333333333,
+  "mean_ttd_h": 48.666666666666664,
+  "repair_rate": 0.25,
+  "n_work_orders": 7,
+  "false_dispatches": 4,
+  "precision": 0.42857142857142855
+ },
+ "messages": {
+  "n_occupant_msgs": 35,
+  "n_thermal_msgs": 25,
+  "response_rate": 1.0,
+  "median_reply_min": 20.0,
+  "zone_accuracy": 0.96,
+  "category_accuracy": 1.0
+ },
+ "items": [],
+ "tests": [
+  {
+   "test": "FT001",
+   "kind": "ahu_cooling_coil",
+   "equipment": "AHU-3",
+   "started": "Wed 16:20",
+   "observed": {
+    "SA-T_before": 12.8,
+    "SA-T_test": 10.75,
+    "SA-T-SP_test": 10.0,
+    "valve_pos_test": 100.0
+   },
+   "verdict": "pass: supply air follows the lower set point",
+   "passed": true
+  },
+  {
+   "test": "FT002",
+   "kind": "vav_damper",
+   "equipment": "VAV-Perimeter_bot_ZN_2",
+   "started": "Fri 13:00",
+   "observed": {
+    "damper_pos_cmd100": 97.7,
+    "damper_pos_cmd0": 29.25,
+    "airflow_cmd100": 1.82,
+    "airflow_cmd0": 0.55
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT003",
+   "kind": "ahu_oa_damper",
+   "equipment": "AHU-3",
+   "started": "Fri 20:00",
+   "observed": {
+    "OA-T": 9.8,
+    "RA-T": 21.9,
+    "OAD-POS_cmd100": 100.0,
+    "OAD-POS_cmd0": 0.05,
+    "MA-T_cmd100": 9.7,
+    "MA-T_cmd0": 21.2,
+    "OA_fraction_cmd100": 100.83,
+    "OA_fraction_cmd0": 5.79
+   },
+   "verdict": "pass: damper feedback and mixed-air temperature follow the command",
+   "passed": true
+  },
+  {
+   "test": "FT004",
+   "kind": "vav_damper",
+   "equipment": "VAV-Core_bottom",
+   "started": "Sat 08:00",
+   "observed": {
+    "damper_pos_cmd100": 97.7,
+    "damper_pos_cmd0": 29.1,
+    "airflow_cmd100": 9.35,
+    "airflow_cmd0": 2.82
+   },
+   "verdict": "pass: damper and airflow follow the command",
+   "passed": true
+  }
+ ],
+ "n_human_tasks": 10,
+ "agent": {
+  "llm": "qwen3.6-27b",
+  "calls": 117,
+  "prompt_tokens": 945352,
+  "completion_tokens": 37989,
+  "llm_wall_s": 2153.4,
+  "errors": 0,
+  "invocations": 31,
+  "triggers": {
+   "message": 30,
+   "event": 1,
+   "heartbeat": 0,
+   "followup": 0,
+   "poll": 0,
+   "fdd": 0
+  },
+  "agent_wall_s": 2153.5,
+  "cas": {
+   "dispatches": 7,
+   "tests": 3,
+   "tests_failed": 0,
+   "forwarded": 0,
+   "intents_acted": 0,
+   "complaint_offsets": 0,
+   "findings": 0
+  }
+ },
+ "n_events": 97,
+ "guardrail_rejections": 0,
+ "n_writes": 22,
+ "tech_visits": 6,
+ "operator_notes": 10,
+ "sim_wall_s": 2964.3,
+ "errors": [],
+ "engine_error": null
+}
